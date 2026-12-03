@@ -206,6 +206,8 @@ export async function resetAndRun(setupSql, userSql, postSql) {
 
   try {
     conn = cfg.uri ? await mysql.createConnection(cfg.uri) : await mysql.createConnection(cfg);
+    // Allow tables without a primary key (e.g. Question 33 trigger guard table) on Aiven MySQL
+    try { await conn.query('SET SESSION sql_require_primary_key = 0'); } catch {}
 
     // Try isolated per-request database
     try {
