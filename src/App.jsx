@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { QUESTIONS } from './data/questions';
+import { parseQuestionTables } from './utils/schemaParser';
 
 const ACTIVE_USER_KEY = 'dbms_v1_active_user';
 
@@ -193,6 +194,10 @@ function PracticeWorkspace({ user, onLogout }) {
   const [activeCategory, setActiveCategory] = useState('All');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState('question');
+  const [questionWidth, setQuestionWidth] = useState(44); // % width on desktop
+  const [outputHeight, setOutputHeight] = useState(40); // % height of output panel
+  const mainRef = useRef(null);
+  const workspaceRef = useRef(null);
 
   const [currentId, setCurrentId] = useState(() => {
     const last = Number(localStorage.getItem(userStorageKey(ukey, 'last_qid')));
@@ -231,6 +236,50 @@ function PracticeWorkspace({ user, onLogout }) {
   const [cfgErr, setCfgErr] = useState('');
 
   const currentQ = useMemo(() => QUESTIONS.find((q) => q.id === currentId) || QUESTIONS[0], [currentId]);
+  const parsedTables = useMemo(() => parseQuestionTables(currentQ), [currentQ]);
+  const currentIdx = useMemo(() => QUESTIONS.findIndex((q) => q.id === currentQ.id), [currentQ.id]);
+
+  function startVerticalResize(e) {
+    e.preventDefault();
+    const onMove = (ev) => {
+      if (!mainRef.current) return;
+      const rect = mainRef.current.getBoundingClientRect();
+      const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      setQuestionWidth(Math.min(72, Math.max(26, pct)));
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('touchend', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchmove', onMove);
+    window.addEventListener('touchend', onUp);
+  }
+
+  function startHorizontalResize(e) {
+    e.preventDefault();
+    const onMove = (ev) => {
+      if (!workspaceRef.current) return;
+      const rect = workspaceRef.current.getBoundingClientRect();
+      const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+      const pct = ((rect.bottom - clientY) / rect.height) * 100;
+      setOutputHeight(Math.min(72, Math.max(20, pct)));
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('touchend', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchmove', onMove);
+    window.addEventListener('touchend', onUp);
+  }
 
   const categories = useMemo(() => {
     const cats = ['All', ...new Set(QUESTIONS.map((q) => q.category))];
@@ -409,8 +458,13 @@ function PracticeWorkspace({ user, onLogout }) {
     <div className="app-shell">
       <header>
         <div className="brand">
-          <button className="menu-btn" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle Questions">
-            &#9776;
+          <button
+            className="menu-btn"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            aria-label="Toggle Questions List"
+            title="Show / Hide Questions List"
+          >
+            &#9776; <span className="hide-sm">Questions</span>
           </button>
           <img src="/queryquest-hero.jpg" alt="QueryQuest" className="brand-logo" />
           <span className="brand-wordmark">Query<span className="brand-blue">Quest</span></span>
@@ -437,9 +491,13 @@ function PracticeWorkspace({ user, onLogout }) {
         </button>
       </div>
 
-      <div className="main">
+      <div className="main" ref={mainRef}>
         {sidebarOpen && <div className="drawer-backdrop" onClick={() => setSidebarOpen(false)} />}
         <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
+          <div className="sidebar-head">
+            <span>All Questions ({QUESTIONS.length})</span>
+            <button className="sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Close">&times;</button>
+          </div>
           <div className="filters">
             {categories.map((c) => (
               <button
@@ -468,23 +526,95 @@ function PracticeWorkspace({ user, onLogout }) {
           </div>
         </aside>
 
-        <section className={`question-pane ${mobilePane === 'question' ? 'mobile-active' : ''}`}>
+        <section
+          className={`question-pane ${mobilePane === 'question' ? 'mobile-active' : ''}`}
+          style={{ width: `${questionWidth}%` }}
+        >
           <div className="q-header">
-            <h2>{currentQ.id}. {currentQ.title}</h2>
-            <span className={`pill ${currentQ.difficulty}`}>{currentQ.difficulty}</span>
+            <div className="q-header-left">
+              <h2>{currentQ.id}. {currentQ.title}</h2>
+              <span className={`pill ${currentQ.difficulty}`}>{currentQ.difficulty}</span>
+            </div>
+            <button
+              className="btn-expand hide-sm"
+              onClick={() => setQuestionWidth(questionWidth > 54 ? 44 : 62)}
+              title={questionWidth > 54 ? 'Restore default width' : 'Expand question pane'}
+            >
+              {questionWidth > 54 ? '⤡ Restore' : '⤢ Expand'}
+            </button>
           </div>
 
           <div className="statement" dangerouslySetInnerHTML={{ __html: currentQ.statement }} />
 
           <div className="box">
             <div className="box-head" onClick={() => setShowSchema(!showSchema)}>
-              <span>Table Schema &amp; Live Sample Data</span>
+              <span>Table Schema &amp; Sample Data</span>
               <span className="muted">{showSchema ? 'Hide' : 'Show'}</span>
             </div>
             {showSchema && (
-              <div>
-                <pre>{currentQ.schema_display}</pre>
-                <div className="schema-tables" dangerouslySetInnerHTML={{ __html: liveSchemaHtml }} />
+              <div className="schema-content">
+                {parsedTables.length > 0 ? (
+                  parsedTables.map((tbl) => (
+                    <div key={tbl.name} className="parsed-table-block">
+                      <div className="parsed-table-title">Relation &mdash; <code>{tbl.name}</code></div>
+                      {!tbl.isSampleOnly && tbl.columns.length > 0 && (
+                        <div className="table-scroll">
+                          <table className="clean-table">
+                            <thead>
+                              <tr>
+                                <th>Column Name</th>
+                                <th>Data Type</th>
+                                <th>Constraints</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {tbl.columns.map((col) => (
+                                <tr key={col.name}>
+                                  <td><code>{col.name}</code></td>
+                                  <td><code>{col.type}</code></td>
+                                  <td>{col.constraints || '—'}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                      {tbl.rows.length > 0 && (
+                        <>
+                          <div className="sample-sublabel">Sample Records ({tbl.rows.length} rows):</div>
+                          <div className="table-scroll">
+                            <table className="clean-table">
+                              <thead>
+                                <tr>
+                                  {tbl.columns.map((c) => (
+                                    <th key={c.name}>{c.name}</th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {tbl.rows.map((r, rIdx) => (
+                                  <tr key={rIdx}>
+                                    {r.map((cell, cIdx) => (
+                                      <td key={cIdx}>{cell}</td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <pre>{currentQ.schema_display}</pre>
+                )}
+                {liveSchemaHtml && !liveSchemaHtml.includes('Loading live tables') && !liveSchemaHtml.includes('No pre-existing') && (
+                  <details className="live-preview-details">
+                    <summary>Live MySQL Table Preview</summary>
+                    <div className="schema-tables" dangerouslySetInnerHTML={{ __html: liveSchemaHtml }} />
+                  </details>
+                )}
               </div>
             )}
           </div>
@@ -494,7 +624,7 @@ function PracticeWorkspace({ user, onLogout }) {
               <span>Hint</span>
               <span className="muted">{showHint ? 'Hide' : 'Show'}</span>
             </div>
-            {showHint && <div style={{ marginTop: 8, fontSize: 12.5, color: '#2e7d32' }}>{currentQ.hint}</div>}
+            {showHint && <div style={{ marginTop: 8, fontSize: 13, color: '#86efac', lineHeight: 1.5 }}>{currentQ.hint}</div>}
           </div>
 
           <div className="box">
@@ -506,9 +636,34 @@ function PracticeWorkspace({ user, onLogout }) {
             </div>
             {showSolution && <pre>{currentQ.solution}</pre>}
           </div>
+
+          <div className="q-nav-footer">
+            <button
+              className="q-nav-btn"
+              disabled={currentIdx <= 0}
+              onClick={() => selectQuestion(QUESTIONS[currentIdx - 1].id)}
+            >
+              &larr; Previous
+            </button>
+            <span className="q-nav-count">Question {currentIdx + 1} of {QUESTIONS.length}</span>
+            <button
+              className="q-nav-btn"
+              disabled={currentIdx >= QUESTIONS.length - 1}
+              onClick={() => selectQuestion(QUESTIONS[currentIdx + 1].id)}
+            >
+              Next &rarr;
+            </button>
+          </div>
         </section>
 
-        <section className={`workspace ${mobilePane === 'editor' ? 'mobile-active' : ''}`}>
+        <div
+          className="resizer-v hide-sm"
+          onMouseDown={startVerticalResize}
+          onTouchStart={startVerticalResize}
+          title="Drag to resize Question & Editor width"
+        />
+
+        <section className={`workspace ${mobilePane === 'editor' ? 'mobile-active' : ''}`} ref={workspaceRef}>
           <div className="editor-toolbar">
             <div className="left">
               <span className="engine-tag">MySQL 8.0</span>
@@ -530,7 +685,14 @@ function PracticeWorkspace({ user, onLogout }) {
             placeholder="Write your MySQL query, procedure, function, view, or trigger here..."
           />
 
-          <div className="output-panel">
+          <div
+            className="resizer-h"
+            onMouseDown={startHorizontalResize}
+            onTouchStart={startHorizontalResize}
+            title="Drag to resize Editor & Output height"
+          />
+
+          <div className="output-panel" style={{ height: `${outputHeight}%` }}>
             <div className="tabs">
               <div className={`tab ${activeTab === 'cases' ? 'active' : ''}`} onClick={() => setActiveTab('cases')}>Test Cases</div>
               <div className={`tab ${activeTab === 'console' ? 'active' : ''}`} onClick={() => setActiveTab('console')}>Console</div>

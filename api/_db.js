@@ -3,7 +3,18 @@ import crypto from 'node:crypto';
 
 export function getDbConfig() {
   if (process.env.MYSQL_URL) {
-    return { uri: process.env.MYSQL_URL, multipleStatements: false, ssl: process.env.MYSQL_SSL === 'true' ? { rejectUnauthorized: false } : undefined };
+    const parsed = new URL(process.env.MYSQL_URL);
+    const sslMode = (parsed.searchParams.get('ssl-mode') || parsed.searchParams.get('ssl') || '').toLowerCase();
+    const useSsl = process.env.MYSQL_SSL === 'true' || sslMode === 'required' || sslMode === 'true' || sslMode === 'verify_ca' || sslMode === 'verify_identity';
+    return {
+      host: parsed.hostname,
+      port: Number(parsed.port || 3306),
+      user: decodeURIComponent(parsed.username),
+      password: decodeURIComponent(parsed.password),
+      database: parsed.pathname ? parsed.pathname.replace(/^\//, '') || undefined : undefined,
+      multipleStatements: false,
+      ssl: useSsl ? { rejectUnauthorized: false } : undefined,
+    };
   }
   return {
     host: process.env.MYSQL_HOST || 'localhost',
