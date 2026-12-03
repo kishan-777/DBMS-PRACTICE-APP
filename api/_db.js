@@ -108,44 +108,15 @@ export function normalizeHtmlTables(html) {
   return matches.join('').replace(/\s+/g, ' ').trim();
 }
 
-const SQL_CLAUSE_KEYWORDS = new Set([
-  'ON', 'WHERE', 'JOIN', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'OUTER', 'CROSS',
-  'NATURAL', 'USING', 'GROUP', 'ORDER', 'HAVING', 'LIMIT', 'OFFSET', 'UNION',
-  'EXCEPT', 'INTERSECT', 'SET', 'INTO', 'VALUES', 'AS', 'AND', 'OR', 'FOR',
-  'LOCK', 'WITH', 'STRAIGHT_JOIN', 'USE', 'FORCE', 'IGNORE',
-]);
-
-function collectDeclaredAliases(sql) {
-  const aliases = [];
-  const seen = new Set();
-  const re = /(?:FROM|JOIN|,)\s+`?[A-Za-z_][A-Za-z0-9_]*`?\s+(?:AS\s+)?`?([A-Za-z_][A-Za-z0-9_]*)`?\b/gi;
-  let m;
-  while ((m = re.exec(sql || '')) !== null) {
-    const alias = m[1];
-    const upper = alias.toUpperCase();
-    if (SQL_CLAUSE_KEYWORDS.has(upper)) continue;
-    const lower = alias.toLowerCase();
-    if (!seen.has(lower)) {
-      seen.add(lower);
-      aliases.push(alias);
-    }
-  }
-  return aliases;
-}
-
 /**
  * Replace whole-word identifier references outside quotes and comments so table/view/routine
- * names (and table alias qualifiers before '.') match exact MySQL casing (Linux lower_case_table_names=0).
+ * names match the exact casing stored in MySQL (handles Linux lower_case_table_names=0).
  */
-function alignIdentifiers(sql, canonicalNames, aliasNames = []) {
-  if (!sql || ((!canonicalNames || canonicalNames.length === 0) && aliasNames.length === 0)) return sql;
+function alignIdentifiers(sql, canonicalNames) {
+  if (!sql || !canonicalNames || canonicalNames.length === 0) return sql;
   const map = new Map();
-  for (const name of canonicalNames || []) {
+  for (const name of canonicalNames) {
     if (name) map.set(name.toLowerCase(), name);
-  }
-  const aliasMap = new Map();
-  for (const alias of aliasNames || []) {
-    if (alias) aliasMap.set(alias.toLowerCase(), alias);
   }
   let out = '';
   let i = 0;
@@ -182,11 +153,9 @@ function alignIdentifiers(sql, canonicalNames, aliasNames = []) {
       while (j < n && /[A-Za-z0-9_]/.test(sql[j])) j++;
       const word = sql.slice(i, j);
       const prevNonSpace = out.trimEnd().slice(-1);
-      const nextIsDot = sql[j] === '.';
+      // Do not rewrite column names after a dot (e.g. tbl.col)
       if (prevNonSpace !== '.' && map.has(word.toLowerCase())) {
         out += map.get(word.toLowerCase());
-      } else if (prevNonSpace !== '.' && nextIsDot && aliasMap.has(word.toLowerCase())) {
-        out += aliasMap.get(word.toLowerCase());
       } else {
         out += word;
       }
@@ -297,8 +266,7 @@ export async function resetAndRun(setupSql, userSql, postSql) {
     if (norm) {
       const setupNames = await getDbObjectNames(conn);
       const userDeclared = collectDeclaredObjectNames(norm);
-      const userAliases = collectDeclaredAliases(norm);
-      const alignedUserSql = alignIdentifiers(norm, [...setupNames, ...userDeclared], userAliases);
+      const alignedUserSql = alignIdentifiers(norm, [...setupNames, ...userDeclared]);
       await runStatements(splitSqlStatements(alignedUserSql));
     }
 
