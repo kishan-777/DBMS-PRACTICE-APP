@@ -3,12 +3,22 @@ import { QUESTIONS } from './data/questions';
 import { parseQuestionTables } from './utils/schemaParser';
 
 const ACTIVE_USER_KEY = 'dbms_v1_active_user';
+const THEME_KEY = 'dbms_v1_theme';
 
 function userStorageKey(email, suffix) {
   return `dbms_v1_u_${email.toLowerCase()}_${suffix}`;
 }
 
 export default function App() {
+  const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || 'dark');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(THEME_KEY, theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem(ACTIVE_USER_KEY);
@@ -181,6 +191,8 @@ export default function App() {
   return (
     <PracticeWorkspace
       user={user}
+      theme={theme}
+      onToggleTheme={toggleTheme}
       onLogout={() => {
         localStorage.removeItem(ACTIVE_USER_KEY);
         setUser(null);
@@ -189,7 +201,7 @@ export default function App() {
   );
 }
 
-function PracticeWorkspace({ user, onLogout }) {
+function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   const ukey = user.email;
   const [activeCategory, setActiveCategory] = useState('All');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -472,6 +484,14 @@ function PracticeWorkspace({ user, onLogout }) {
         </div>
         <div className="header-right">
           <div className="progress-pill">{solved.size}/{QUESTIONS.length} Solved</div>
+          <button
+            className="theme-btn"
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label="Toggle Light/Dark Theme"
+          >
+            {theme === 'dark' ? '☀ Light' : '🌙 Dark'}
+          </button>
           <button className={`conn-btn hide-sm ${connStatus.ok ? 'conn-ok' : 'conn-err'}`} onClick={openConnModal}>
             {connStatus.label}
           </button>
@@ -624,7 +644,7 @@ function PracticeWorkspace({ user, onLogout }) {
               <span>Hint</span>
               <span className="muted">{showHint ? 'Hide' : 'Show'}</span>
             </div>
-            {showHint && <div style={{ marginTop: 8, fontSize: 13, color: '#86efac', lineHeight: 1.5 }}>{currentQ.hint}</div>}
+            {showHint && <div className="hint-body">{currentQ.hint}</div>}
           </div>
 
           <div className="box">
