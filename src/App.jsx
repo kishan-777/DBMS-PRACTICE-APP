@@ -253,6 +253,36 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   const solvedMenuRef = useRef(null);
   const editorRef = useRef(null);
   const resetUndoRef = useRef(null);
+  const cloudReadyRef = useRef(false);
+
+  function collectLocalCodeMap(email) {
+    const map = {};
+    for (const q of QUESTIONS) {
+      const saved = localStorage.getItem(userStorageKey(email, `code_${q.id}`));
+      if (saved !== null && saved !== q.starter_code) {
+        map[String(q.id)] = saved;
+      }
+    }
+    return map;
+  }
+
+  async function pushProgressToCloud(solvedOverride, qidOverride) {
+    try {
+      const solvedList = [...(solvedOverride || solved)];
+      const codeMap = collectLocalCodeMap(ukey);
+      await fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: ukey,
+          name: user.name,
+          solved: solvedList,
+          codeMap,
+          lastQid: qidOverride || currentId,
+        }),
+      });
+    } catch {}
+  }
 
   const currentQ = useMemo(() => QUESTIONS.find((q) => q.id === currentId) || QUESTIONS[0], [currentId]);
   const parsedTables = useMemo(() => parseQuestionTables(currentQ), [currentQ]);
@@ -328,11 +358,62 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   useEffect(() => {
     localStorage.setItem(userStorageKey(ukey, `code_${currentId}`), code);
     localStorage.setItem(userStorageKey(ukey, 'last_qid'), String(currentId));
-  }, [code, currentId, ukey]);
+    if (!cloudReadyRef.current) return;
+    const t = setTimeout(() => {
+      pushProgressToCloud();
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [code, currentId, solved, ukey]);
 
   useEffect(() => {
     checkConnection();
-  }, []);
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/progress?email=${encodeURIComponent(ukey)}`);
+        const data = await res.json();
+        if (cancelled || !data?.ok) {
+          cloudReadyRef.current = true;
+          return;
+        }
+        const localSolved = new Set(JSON.parse(localStorage.getItem(userStorageKey(ukey, 'solved')) || '[]'));
+        const cloudSolved = Array.isArray(data.solved) ? data.solved.map(Number) : [];
+        const mergedSolved = new Set([...localSolved, ...cloudSolved]);
+        localStorage.setItem(userStorageKey(ukey, 'solved'), JSON.stringify([...mergedSolved]));
+        setSolved(mergedSolved);
+
+        const cloudCode = data.codeMap || {};
+        for (const [qidStr, sql] of Object.entries(cloudCode)) {
+          if (typeof sql !== 'string') continue;
+          const qObj = QUESTIONS.find((x) => x.id === Number(qidStr));
+          const existing = localStorage.getItem(userStorageKey(ukey, `code_${qidStr}`));
+          if (existing === null || (qObj && existing === qObj.starter_code) || existing.trim() === '') {
+            localStorage.setItem(userStorageKey(ukey, `code_${qidStr}`), sql);
+          }
+        }
+
+        const activeQid = Number(localStorage.getItem(userStorageKey(ukey, 'last_qid'))) || Number(data.lastQid) || 1;
+        const activeQ = QUESTIONS.find((x) => x.id === activeQid) || QUESTIONS[0];
+        const savedForActive = localStorage.getItem(userStorageKey(ukey, `code_${activeQ.id}`));
+        if (savedForActive !== null) {
+          setCurrentId(activeQ.id);
+          setCode(savedForActive);
+        } else if (data.found && data.lastQid) {
+          setCurrentId(activeQ.id);
+        }
+
+        cloudReadyRef.current = true;
+        // Push local progress up if local had anything cloud didn't have yet
+        const localCodeMap = collectLocalCodeMap(ukey);
+        if (mergedSolved.size > cloudSolved.length || Object.keys(localCodeMap).length > Object.keys(cloudCode).length || !data.found) {
+          await pushProgressToCloud(mergedSolved, activeQ.id);
+        }
+      } catch {
+        cloudReadyRef.current = true;
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [ukey]);
 
   useEffect(() => {
     loadLiveSchema(currentQ.id);
@@ -439,6 +520,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     nextSolved.add(currentQ.id);
     setSolved(nextSolved);
     localStorage.setItem(userStorageKey(ukey, 'solved'), JSON.stringify([...nextSolved]));
+    pushProgressToCloud(nextSolved, currentQ.id);
     setSubmitModal(null);
     if (goToNext && currentIdx < QUESTIONS.length - 1) {
       selectQuestion(QUESTIONS[currentIdx + 1].id);
@@ -519,6 +601,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         nextSolved.add(currentQ.id);
         setSolved(nextSolved);
         localStorage.setItem(userStorageKey(ukey, 'solved'), JSON.stringify([...nextSolved]));
+        pushProgressToCloud(nextSolved, currentQ.id);
       }
       setCases(data.cases || []);
       if (data.error) setConsoleHtml(`<div class="console-err">${escapeHtml(data.error)}</div>`);

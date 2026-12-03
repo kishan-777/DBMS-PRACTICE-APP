@@ -225,6 +225,7 @@ export async function resetAndRun(setupSql, userSql, postSql) {
           [dbName]
         );
         for (const t of tbls) {
+          if (t.TABLE_NAME === 'qq_user_progress') continue;
           if (t.TABLE_TYPE === 'VIEW') await conn.query(`DROP VIEW IF EXISTS \`${t.TABLE_NAME}\``);
           else await conn.query(`DROP TABLE IF EXISTS \`${t.TABLE_NAME}\``);
         }
