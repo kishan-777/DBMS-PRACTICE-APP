@@ -76,9 +76,29 @@ function parseTupleRows(valuesStr) {
   return rows;
 }
 
-const NORM_HEADERS = {
-  Patient_Visits: ['patient_id', 'patient_name', 'doctor_id', 'doctor_name', 'specialization', 'visit_date', 'diagnosis', 'ward_id', 'ward_name'],
-  Project_Assignments: ['emp_id', 'emp_name', 'project_id', 'project_name', 'hours_worked', 'manager_name', 'dept_id', 'dept_name', 'manager_phone'],
+const NORM_COLUMNS = {
+  Patient_Visits: [
+    { name: 'patient_id', type: 'VARCHAR(10)', constraints: 'Unique identifier for each patient' },
+    { name: 'patient_name', type: 'VARCHAR(50)', constraints: 'Full name of the patient' },
+    { name: 'doctor_id', type: 'VARCHAR(10)', constraints: 'Unique identifier for each doctor' },
+    { name: 'doctor_name', type: 'VARCHAR(50)', constraints: 'Name of the attending doctor' },
+    { name: 'specialization', type: 'VARCHAR(50)', constraints: 'Medical specialization of the doctor' },
+    { name: 'visit_date', type: 'DATE', constraints: "Date of the patient's visit" },
+    { name: 'diagnosis', type: 'VARCHAR(100)', constraints: 'Diagnosis made during the visit' },
+    { name: 'ward_id', type: 'VARCHAR(10)', constraints: 'Identifier for the hospital ward' },
+    { name: 'ward_name', type: 'VARCHAR(50)', constraints: 'Name of the hospital ward' },
+  ],
+  Project_Assignments: [
+    { name: 'emp_id', type: 'VARCHAR(10)', constraints: 'Unique identifier for each employee' },
+    { name: 'emp_name', type: 'VARCHAR(50)', constraints: 'Full name of the employee' },
+    { name: 'project_id', type: 'VARCHAR(10)', constraints: 'Unique identifier for each project' },
+    { name: 'project_name', type: 'VARCHAR(50)', constraints: 'Name of the project' },
+    { name: 'hours_worked', type: 'INT', constraints: 'Number of hours worked on the project' },
+    { name: 'manager_name', type: 'VARCHAR(50)', constraints: 'Name of the project manager' },
+    { name: 'dept_id', type: 'VARCHAR(10)', constraints: "Identifier for the employee's department" },
+    { name: 'dept_name', type: 'VARCHAR(50)', constraints: 'Name of the department' },
+    { name: 'manager_phone', type: 'BIGINT', constraints: 'Contact phone number of the project manager' },
+  ],
 };
 
 export function parseQuestionTables(question) {
@@ -118,13 +138,18 @@ export function parseQuestionTables(question) {
   const normMatch = disp.match(/Sample Records\s*\((\w+)\):\s*([\s\S]*)/i);
   if (normMatch) {
     const name = normMatch[1];
-    const headers = NORM_HEADERS[name] || [];
+    const definedCols = NORM_COLUMNS[name] || [];
     const rows = parseTupleRows(normMatch[2]);
     if (rows.length > 0) {
-      const cols = headers.length === rows[0].length
-        ? headers.map((h) => ({ name: h, type: '', constraints: '' }))
+      const cols = definedCols.length === rows[0].length
+        ? definedCols
         : rows[0].map((_, idx) => ({ name: `col_${idx + 1}`, type: '', constraints: '' }));
-      tables.push({ name, columns: cols, rows, isSampleOnly: true });
+      tables.push({
+        name,
+        columns: cols,
+        rows,
+        hasDescriptions: definedCols.length === rows[0].length,
+      });
     }
   }
 

@@ -716,14 +716,14 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
                   parsedTables.map((tbl) => (
                     <div key={tbl.name} className="parsed-table-block">
                       <div className="parsed-table-title">Relation &mdash; <code>{tbl.name}</code></div>
-                      {!tbl.isSampleOnly && tbl.columns.length > 0 && (
+                      {tbl.columns.some((c) => c.type) && (
                         <div className="table-scroll">
                           <table className="clean-table">
                             <thead>
                               <tr>
                                 <th>Column Name</th>
                                 <th>Data Type</th>
-                                <th>Constraints</th>
+                                <th>{tbl.hasDescriptions ? 'Description' : 'Constraints'}</th>
                               </tr>
                             </thead>
                             <tbody>
