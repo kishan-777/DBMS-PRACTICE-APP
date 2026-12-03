@@ -1,6 +1,6 @@
-# DBMS Practice App (Chitkara ST-2 Prep)
+# DBMS Practice App
 
-Interactive SQL & MySQL 8.0 practice platform covering all **34 ST-2 Exam Coding Questions**:
+Interactive MySQL 8.0 SQL coding practice platform with **34 hands-on questions** covering:
 - **Normalization** (1NF → 2NF → 3NF)
 - **Stored Procedures & Variables** (`IN`, `OUT`, `INOUT`, `SELECT ... INTO`, nested blocks)
 - **Control Flow** (`IF...ELSEIF`, `CASE`, `WHILE`, `REPEAT...UNTIL`, `LOOP...LEAVE`)
@@ -9,15 +9,8 @@ Interactive SQL & MySQL 8.0 practice platform covering all **34 ST-2 Exam Coding
 - **Views** (`JOIN`, `GROUP BY`, `DISTINCT`)
 - **Triggers** (`BEFORE INSERT`, `SIGNAL SQLSTATE '45000'`)
 
-## Run Locally with MySQL 8.0 (MySQL Workbench)
-```bash
-npm install
-npm run dev:full
-```
-Open `http://localhost:5173`, enter your local MySQL `root` password in the **Set MySQL Password** modal (saved locally in `.mysql_config.json`, gitignored).
-
-## Build for Vercel
-```bash
-npm run build
-```
-Deploy to Vercel or push to GitHub directly (`dist/` output).
+## Vercel Environment Variables
+- `MYSQL_URL`: MySQL 8 connection URI
+- `MYSQL_SSL`: `true` (if SSL required)
+- `SMTP_USER` & `SMTP_PASS` (e.g. Gmail App Password) or `RESEND_API_KEY` for 4-digit Email OTP sign-in
+- `OTP_SECRET`: Random secret string for signing OTP tokens

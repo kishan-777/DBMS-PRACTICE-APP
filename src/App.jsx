@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { QUESTIONS } from './data/questions';
 
-const USERS_KEY = 'dbms_v1_profiles';
 const ACTIVE_USER_KEY = 'dbms_v1_active_user';
 
-function userStorageKey(username, suffix) {
-  return `dbms_v1_u_${username.toLowerCase()}_${suffix}`;
+function userStorageKey(email, suffix) {
+  return `dbms_v1_u_${email.toLowerCase()}_${suffix}`;
 }
 
 export default function App() {
@@ -18,99 +17,162 @@ export default function App() {
     }
   });
 
-  const [profiles, setProfiles] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
-
   const [loginName, setLoginName] = useState('');
-  const [loginId, setLoginId] = useState('');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [otpStep, setOtpStep] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpMeta, setOtpMeta] = useState(null); // { token, expiresAt, mail_sent, demo_code }
+  const [loadingOtp, setLoadingOtp] = useState(false);
   const [loginErr, setLoginErr] = useState('');
+  const [loginInfo, setLoginInfo] = useState('');
 
   if (!user) {
-    const handleLogin = (e) => {
+    const handleSendOtp = async (e) => {
       e.preventDefault();
+      setLoginErr('');
+      setLoginInfo('');
       const cleanName = loginName.trim();
-      const cleanId = loginId.trim().replace(/\s+/g, '_');
-      if (!cleanName || !cleanId) {
-        setLoginErr('Please enter both your Name and Enrollment ID / Username.');
+      const cleanEmail = loginEmail.trim().toLowerCase();
+      if (!cleanName) {
+        setLoginErr('Please enter your full name.');
         return;
       }
-      const profile = { name: cleanName, username: cleanId };
-      const updated = [profile, ...profiles.filter((p) => p.username.toLowerCase() !== cleanId.toLowerCase())].slice(0, 6);
-      setProfiles(updated);
-      localStorage.setItem(USERS_KEY, JSON.stringify(updated));
-      localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(profile));
-      setUser(profile);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        setLoginErr('Please enter a valid email address.');
+        return;
+      }
+      setLoadingOtp(true);
+      try {
+        const res = await fetch('/api/auth/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: cleanName, email: cleanEmail }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          setLoginErr(data.error || 'Failed to send verification code.');
+        } else {
+          setOtpMeta({ token: data.token, expiresAt: data.expiresAt });
+          setOtpStep(true);
+          if (data.mail_sent) {
+            setLoginInfo(`A 4-digit code was sent to ${cleanEmail}.`);
+          } else if (data.demo_code) {
+            setLoginInfo(`Email SMTP not configured yet — use code: ${data.demo_code}`);
+          }
+        }
+      } catch {
+        setLoginErr('Could not reach authentication server. Try again.');
+      } finally {
+        setLoadingOtp(false);
+      }
     };
 
-    const quickLogin = (p) => {
-      localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(p));
-      setUser(p);
+    const handleVerifyOtp = async (e) => {
+      e.preventDefault();
+      setLoginErr('');
+      const cleanEmail = loginEmail.trim().toLowerCase();
+      if (!/^\d{4}$/.test(otpCode.trim())) {
+        setLoginErr('Please enter the 4-digit code.');
+        return;
+      }
+      setLoadingOtp(true);
+      try {
+        const res = await fetch('/api/auth/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: cleanEmail,
+            code: otpCode.trim(),
+            token: otpMeta?.token,
+            expiresAt: otpMeta?.expiresAt,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          setLoginErr(data.error || 'Invalid verification code.');
+        } else {
+          const profile = { name: loginName.trim(), email: cleanEmail };
+          localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(profile));
+          setUser(profile);
+        }
+      } catch {
+        setLoginErr('Verification failed. Please try again.');
+      } finally {
+        setLoadingOtp(false);
+      }
     };
 
     return (
       <div className="login-page">
         <div className="login-card">
-          <div className="login-badge">Chitkara University &bull; 24CSE0209</div>
+          <div className="login-badge">MySQL 8.0 &bull; Interactive SQL Lab</div>
           <h1>DBMS Practice App</h1>
           <p className="login-sub">
-            Master all 34 ST-2 SQL Coding Questions (Normalization, Views, Stored Procedures, Control Flow, Cursors, Functions &amp; Triggers).
+            Practice 34 SQL Coding Questions covering Normalization, Views, Stored Procedures, Control Flow, Cursors, Functions &amp; Triggers.
           </p>
 
-          <form onSubmit={handleLogin} className="login-form">
-            <div className="field">
-              <label>Full Name</label>
-              <input
-                type="text"
-                placeholder="e.g. Kishan Sharma"
-                value={loginName}
-                onChange={(e) => setLoginName(e.target.value)}
-              />
-            </div>
-            <div className="field">
-              <label>Enrollment ID / Username</label>
-              <input
-                type="text"
-                placeholder="e.g. 2410990123"
-                value={loginId}
-                onChange={(e) => setLoginId(e.target.value)}
-              />
-            </div>
-            {loginErr && <div className="login-err">{loginErr}</div>}
-            <button type="submit" className="btn btn-run login-submit">
-              Start Practicing &rarr;
-            </button>
-          </form>
-
-          {profiles.length > 0 && (
-            <div className="recent-profiles">
-              <div className="recent-title">Continue on this device:</div>
-              <div className="profile-chips">
-                {profiles.map((p) => {
-                  let cnt = 0;
-                  try {
-                    cnt = JSON.parse(localStorage.getItem(userStorageKey(p.username, 'solved')) || '[]').length;
-                  } catch {}
-                  return (
-                    <button key={p.username} className="profile-chip" onClick={() => quickLogin(p)}>
-                      <span className="chip-avatar">{p.name[0]?.toUpperCase()}</span>
-                      <span>
-                        <strong>{p.name}</strong>
-                        <small>{p.username} &bull; {cnt}/34 solved</small>
-                      </span>
-                    </button>
-                  );
-                })}
+          {!otpStep ? (
+            <form onSubmit={handleSendOtp} className="login-form">
+              <div className="field">
+                <label>Full Name</label>
+                <input
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={loginName}
+                  onChange={(e) => setLoginName(e.target.value)}
+                />
               </div>
-            </div>
+              <div className="field">
+                <label>Email Address</label>
+                <input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                />
+              </div>
+              {loginErr && <div className="login-err">{loginErr}</div>}
+              <button type="submit" className="btn btn-run login-submit" disabled={loadingOtp}>
+                {loadingOtp ? 'Sending Code...' : 'Send 4-Digit Code →'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="login-form">
+              {loginInfo && <div className="login-info">{loginInfo}</div>}
+              <div className="field">
+                <label>4-Digit Verification Code</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  className="otp-input"
+                  placeholder="••••"
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  autoFocus
+                />
+              </div>
+              {loginErr && <div className="login-err">{loginErr}</div>}
+              <button type="submit" className="btn btn-run login-submit" disabled={loadingOtp}>
+                {loadingOtp ? 'Verifying...' : 'Verify & Sign In →'}
+              </button>
+              <div className="otp-actions">
+                <button type="button" className="link-btn" onClick={handleSendOtp} disabled={loadingOtp}>
+                  Resend Code
+                </button>
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => { setOtpStep(false); setOtpCode(''); setLoginErr(''); setLoginInfo(''); }}
+                >
+                  Change Email
+                </button>
+              </div>
+            </form>
           )}
 
           <p className="login-note">
-            Your code &amp; progress are saved automatically on this device so you can resume anytime.
+            You&rsquo;ll stay signed in on this device until you sign out. Your code &amp; progress are saved automatically.
           </p>
         </div>
       </div>
@@ -129,28 +191,28 @@ export default function App() {
 }
 
 function PracticeWorkspace({ user, onLogout }) {
-  const uname = user.username;
+  const ukey = user.email;
   const [activeCategory, setActiveCategory] = useState('All');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [mobilePane, setMobilePane] = useState('question'); // 'question' | 'editor'
+  const [mobilePane, setMobilePane] = useState('question');
 
   const [currentId, setCurrentId] = useState(() => {
-    const last = Number(localStorage.getItem(userStorageKey(uname, 'last_qid')));
+    const last = Number(localStorage.getItem(userStorageKey(ukey, 'last_qid')));
     return QUESTIONS.some((q) => q.id === last) ? last : QUESTIONS[0].id;
   });
 
   const [solved, setSolved] = useState(() => {
     try {
-      return new Set(JSON.parse(localStorage.getItem(userStorageKey(uname, 'solved')) || '[]'));
+      return new Set(JSON.parse(localStorage.getItem(userStorageKey(ukey, 'solved')) || '[]'));
     } catch {
       return new Set();
     }
   });
 
   const [code, setCode] = useState(() => {
-    const last = Number(localStorage.getItem(userStorageKey(uname, 'last_qid')));
+    const last = Number(localStorage.getItem(userStorageKey(ukey, 'last_qid')));
     const qid = QUESTIONS.some((q) => q.id === last) ? last : QUESTIONS[0].id;
-    const saved = localStorage.getItem(userStorageKey(uname, `code_${qid}`));
+    const saved = localStorage.getItem(userStorageKey(ukey, `code_${qid}`));
     const q = QUESTIONS.find((x) => x.id === qid) || QUESTIONS[0];
     return saved !== null ? saved : q.starter_code;
   });
@@ -185,11 +247,10 @@ function PracticeWorkspace({ user, onLogout }) {
     return QUESTIONS.filter((q) => q.category === activeCategory);
   }, [activeCategory]);
 
-  // Auto-save code on change
   useEffect(() => {
-    localStorage.setItem(userStorageKey(uname, `code_${currentId}`), code);
-    localStorage.setItem(userStorageKey(uname, 'last_qid'), String(currentId));
-  }, [code, currentId, uname]);
+    localStorage.setItem(userStorageKey(ukey, `code_${currentId}`), code);
+    localStorage.setItem(userStorageKey(ukey, 'last_qid'), String(currentId));
+  }, [code, currentId, ukey]);
 
   useEffect(() => {
     checkConnection();
@@ -258,15 +319,15 @@ function PracticeWorkspace({ user, onLogout }) {
       const data = await res.json();
       setLiveSchemaHtml(data.ok ? data.html : `<span class="muted">${data.error || ''}</span>`);
     } catch {
-      setLiveSchemaHtml('<span class="muted">Connect MySQL 8.0 (locally or via Vercel MYSQL_URL) to preview live tables.</span>');
+      setLiveSchemaHtml('<span class="muted">Connect MySQL 8.0 to preview live tables.</span>');
     }
   }
 
   function selectQuestion(id) {
-    localStorage.setItem(userStorageKey(uname, `code_${currentQ.id}`), code);
+    localStorage.setItem(userStorageKey(ukey, `code_${currentQ.id}`), code);
     const next = QUESTIONS.find((q) => q.id === id);
     setCurrentId(id);
-    const saved = localStorage.getItem(userStorageKey(uname, `code_${id}`));
+    const saved = localStorage.getItem(userStorageKey(ukey, `code_${id}`));
     setCode(saved !== null ? saved : next.starter_code);
     setShowHint(false);
     setShowSolution(false);
@@ -275,7 +336,7 @@ function PracticeWorkspace({ user, onLogout }) {
   }
 
   function handleReset() {
-    localStorage.removeItem(userStorageKey(uname, `code_${currentQ.id}`));
+    localStorage.removeItem(userStorageKey(ukey, `code_${currentQ.id}`));
     setCode(currentQ.starter_code);
   }
 
@@ -315,7 +376,7 @@ function PracticeWorkspace({ user, onLogout }) {
         const nextSolved = new Set(solved);
         nextSolved.add(currentQ.id);
         setSolved(nextSolved);
-        localStorage.setItem(userStorageKey(uname, 'solved'), JSON.stringify([...nextSolved]));
+        localStorage.setItem(userStorageKey(ukey, 'solved'), JSON.stringify([...nextSolved]));
       }
       setCases(data.cases || []);
       if (data.error) setConsoleHtml(`<div class="console-err">${escapeHtml(data.error)}</div>`);
@@ -354,7 +415,7 @@ function PracticeWorkspace({ user, onLogout }) {
             &#9776;
           </button>
           <span>DBMS Practice App</span>
-          <span className="tag hide-sm">ST-2 &bull; MySQL 8.0</span>
+          <span className="tag hide-sm">MySQL 8.0 Lab</span>
         </div>
         <div className="header-right">
           <div className="progress-pill">{solved.size}/{QUESTIONS.length} Solved</div>
@@ -362,13 +423,12 @@ function PracticeWorkspace({ user, onLogout }) {
             {connStatus.label}
           </button>
           <div className="user-pill">
-            <span className="hide-sm">Hi, {user.name.split(' ')[0]}</span>
-            <button className="logout-btn" onClick={onLogout}>Switch User</button>
+            <span className="hide-sm" title={user.email}>Hi, {user.name.split(' ')[0]}</span>
+            <button className="logout-btn" onClick={onLogout}>Sign Out</button>
           </div>
         </div>
       </header>
 
-      {/* Mobile / Tablet Pane Switcher */}
       <div className="mobile-switcher">
         <button className={mobilePane === 'question' ? 'active' : ''} onClick={() => setMobilePane('question')}>
           Question &amp; Schema
@@ -432,7 +492,7 @@ function PracticeWorkspace({ user, onLogout }) {
 
           <div className="box">
             <div className="box-head" onClick={() => setShowHint(!showHint)}>
-              <span>Exam Hint</span>
+              <span>Hint</span>
               <span className="muted">{showHint ? 'Hide' : 'Show'}</span>
             </div>
             {showHint && <div style={{ marginTop: 8, fontSize: 12.5, color: '#2e7d32' }}>{currentQ.hint}</div>}
