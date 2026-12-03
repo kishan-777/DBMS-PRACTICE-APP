@@ -1,0 +1,541 @@
+import { useEffect, useMemo, useState } from 'react';
+import { QUESTIONS } from './data/questions';
+
+const USERS_KEY = 'dbms_v1_profiles';
+const ACTIVE_USER_KEY = 'dbms_v1_active_user';
+
+function userStorageKey(username, suffix) {
+  return `dbms_v1_u_${username.toLowerCase()}_${suffix}`;
+}
+
+export default function App() {
+  const [user, setUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem(ACTIVE_USER_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [profiles, setProfiles] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  });
+
+  const [loginName, setLoginName] = useState('');
+  const [loginId, setLoginId] = useState('');
+  const [loginErr, setLoginErr] = useState('');
+
+  if (!user) {
+    const handleLogin = (e) => {
+      e.preventDefault();
+      const cleanName = loginName.trim();
+      const cleanId = loginId.trim().replace(/\s+/g, '_');
+      if (!cleanName || !cleanId) {
+        setLoginErr('Please enter both your Name and Enrollment ID / Username.');
+        return;
+      }
+      const profile = { name: cleanName, username: cleanId };
+      const updated = [profile, ...profiles.filter((p) => p.username.toLowerCase() !== cleanId.toLowerCase())].slice(0, 6);
+      setProfiles(updated);
+      localStorage.setItem(USERS_KEY, JSON.stringify(updated));
+      localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(profile));
+      setUser(profile);
+    };
+
+    const quickLogin = (p) => {
+      localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(p));
+      setUser(p);
+    };
+
+    return (
+      <div className="login-page">
+        <div className="login-card">
+          <div className="login-badge">Chitkara University &bull; 24CSE0209</div>
+          <h1>DBMS Practice App</h1>
+          <p className="login-sub">
+            Master all 34 ST-2 SQL Coding Questions (Normalization, Views, Stored Procedures, Control Flow, Cursors, Functions &amp; Triggers).
+          </p>
+
+          <form onSubmit={handleLogin} className="login-form">
+            <div className="field">
+              <label>Full Name</label>
+              <input
+                type="text"
+                placeholder="e.g. Kishan Sharma"
+                value={loginName}
+                onChange={(e) => setLoginName(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label>Enrollment ID / Username</label>
+              <input
+                type="text"
+                placeholder="e.g. 2410990123"
+                value={loginId}
+                onChange={(e) => setLoginId(e.target.value)}
+              />
+            </div>
+            {loginErr && <div className="login-err">{loginErr}</div>}
+            <button type="submit" className="btn btn-run login-submit">
+              Start Practicing &rarr;
+            </button>
+          </form>
+
+          {profiles.length > 0 && (
+            <div className="recent-profiles">
+              <div className="recent-title">Continue on this device:</div>
+              <div className="profile-chips">
+                {profiles.map((p) => {
+                  let cnt = 0;
+                  try {
+                    cnt = JSON.parse(localStorage.getItem(userStorageKey(p.username, 'solved')) || '[]').length;
+                  } catch {}
+                  return (
+                    <button key={p.username} className="profile-chip" onClick={() => quickLogin(p)}>
+                      <span className="chip-avatar">{p.name[0]?.toUpperCase()}</span>
+                      <span>
+                        <strong>{p.name}</strong>
+                        <small>{p.username} &bull; {cnt}/34 solved</small>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <p className="login-note">
+            Your code &amp; progress are saved automatically on this device so you can resume anytime.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <PracticeWorkspace
+      user={user}
+      onLogout={() => {
+        localStorage.removeItem(ACTIVE_USER_KEY);
+        setUser(null);
+      }}
+    />
+  );
+}
+
+function PracticeWorkspace({ user, onLogout }) {
+  const uname = user.username;
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobilePane, setMobilePane] = useState('question'); // 'question' | 'editor'
+
+  const [currentId, setCurrentId] = useState(() => {
+    const last = Number(localStorage.getItem(userStorageKey(uname, 'last_qid')));
+    return QUESTIONS.some((q) => q.id === last) ? last : QUESTIONS[0].id;
+  });
+
+  const [solved, setSolved] = useState(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(userStorageKey(uname, 'solved')) || '[]'));
+    } catch {
+      return new Set();
+    }
+  });
+
+  const [code, setCode] = useState(() => {
+    const last = Number(localStorage.getItem(userStorageKey(uname, 'last_qid')));
+    const qid = QUESTIONS.some((q) => q.id === last) ? last : QUESTIONS[0].id;
+    const saved = localStorage.getItem(userStorageKey(uname, `code_${qid}`));
+    const q = QUESTIONS.find((x) => x.id === qid) || QUESTIONS[0];
+    return saved !== null ? saved : q.starter_code;
+  });
+
+  const [showSchema, setShowSchema] = useState(true);
+  const [showHint, setShowHint] = useState(false);
+  const [showSolution, setShowSolution] = useState(false);
+  const [liveSchemaHtml, setLiveSchemaHtml] = useState('');
+
+  const [activeTab, setActiveTab] = useState('cases');
+  const [cases, setCases] = useState([]);
+  const [consoleHtml, setConsoleHtml] = useState('<p class="muted">Click <b>Run</b> to see query results or errors.</p>');
+  const [diffHtml, setDiffHtml] = useState({ your: '', expected: '' });
+
+  const [connStatus, setConnStatus] = useState({ checked: false, ok: false, label: 'Checking MySQL...' });
+  const [modalOpen, setModalOpen] = useState(false);
+  const [cfg, setCfg] = useState({ host: 'localhost', port: 3306, user: 'root', password: '' });
+  const [cfgErr, setCfgErr] = useState('');
+
+  const currentQ = useMemo(() => QUESTIONS.find((q) => q.id === currentId) || QUESTIONS[0], [currentId]);
+
+  const categories = useMemo(() => {
+    const cats = ['All', ...new Set(QUESTIONS.map((q) => q.category))];
+    return cats.map((c) => ({
+      name: c,
+      count: c === 'All' ? QUESTIONS.length : QUESTIONS.filter((q) => q.category === c).length,
+    }));
+  }, []);
+
+  const filteredQuestions = useMemo(() => {
+    if (activeCategory === 'All') return QUESTIONS;
+    return QUESTIONS.filter((q) => q.category === activeCategory);
+  }, [activeCategory]);
+
+  // Auto-save code on change
+  useEffect(() => {
+    localStorage.setItem(userStorageKey(uname, `code_${currentId}`), code);
+    localStorage.setItem(userStorageKey(uname, 'last_qid'), String(currentId));
+  }, [code, currentId, uname]);
+
+  useEffect(() => {
+    checkConnection();
+  }, []);
+
+  useEffect(() => {
+    loadLiveSchema(currentQ.id);
+  }, [currentQ.id]);
+
+  async function checkConnection() {
+    try {
+      const res = await fetch('/api/test-connection', { method: 'POST', body: '{}' });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      if (data.ok) {
+        setConnStatus({ checked: true, ok: true, label: 'MySQL 8.0 Connected' });
+      } else {
+        setConnStatus({ checked: true, ok: false, label: 'MySQL Config' });
+      }
+    } catch {
+      setConnStatus({ checked: true, ok: false, label: 'View Mode' });
+    }
+  }
+
+  async function openConnModal() {
+    try {
+      const res = await fetch('/api/config');
+      if (res.ok) {
+        const c = await res.json();
+        setCfg((prev) => ({ ...prev, host: c.host, port: c.port, user: c.user }));
+      }
+    } catch {}
+    setModalOpen(true);
+  }
+
+  async function saveConfig() {
+    setCfgErr('');
+    try {
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cfg),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setModalOpen(false);
+        setConnStatus({ checked: true, ok: true, label: 'MySQL 8.0 Connected' });
+        loadLiveSchema(currentQ.id);
+      } else {
+        setCfgErr(data.error || 'Connection failed');
+      }
+    } catch {
+      setCfgErr('Local MySQL backend not running (only needed locally; on Vercel set MYSQL_URL).');
+    }
+  }
+
+  async function loadLiveSchema(id) {
+    setLiveSchemaHtml('<span class="muted">Loading live tables...</span>');
+    try {
+      const res = await fetch('/api/schema', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setLiveSchemaHtml(data.ok ? data.html : `<span class="muted">${data.error || ''}</span>`);
+    } catch {
+      setLiveSchemaHtml('<span class="muted">Connect MySQL 8.0 (locally or via Vercel MYSQL_URL) to preview live tables.</span>');
+    }
+  }
+
+  function selectQuestion(id) {
+    localStorage.setItem(userStorageKey(uname, `code_${currentQ.id}`), code);
+    const next = QUESTIONS.find((q) => q.id === id);
+    setCurrentId(id);
+    const saved = localStorage.getItem(userStorageKey(uname, `code_${id}`));
+    setCode(saved !== null ? saved : next.starter_code);
+    setShowHint(false);
+    setShowSolution(false);
+    setCases([]);
+    setSidebarOpen(false);
+  }
+
+  function handleReset() {
+    localStorage.removeItem(userStorageKey(uname, `code_${currentQ.id}`));
+    setCode(currentQ.starter_code);
+  }
+
+  async function runSQL() {
+    setActiveTab('console');
+    setConsoleHtml('<p class="muted">Running in MySQL 8.0...</p>');
+    try {
+      const res = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: currentQ.id, code }),
+      });
+      const data = await res.json();
+      let html = '';
+      if (data.error) html += `<div class="console-err">${escapeHtml(data.error)}</div>`;
+      if (data.html) html += data.html;
+      if (!data.error && !data.html) {
+        html = '<p style="color:#2e7d32;font-weight:600;">Query executed successfully (no result rows).</p>';
+      }
+      setConsoleHtml(html);
+    } catch {
+      setConsoleHtml('<div class="console-err">MySQL backend unavailable. Configure MYSQL_URL on Vercel or run `npm run dev:full` locally.</div>');
+    }
+  }
+
+  async function checkSQL() {
+    setActiveTab('cases');
+    setCases([]);
+    try {
+      const res = await fetch('/api/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: currentQ.id, code }),
+      });
+      const data = await res.json();
+      if (data.passed) {
+        const nextSolved = new Set(solved);
+        nextSolved.add(currentQ.id);
+        setSolved(nextSolved);
+        localStorage.setItem(userStorageKey(uname, 'solved'), JSON.stringify([...nextSolved]));
+      }
+      setCases(data.cases || []);
+      if (data.error) setConsoleHtml(`<div class="console-err">${escapeHtml(data.error)}</div>`);
+      else if (data.your_html) setConsoleHtml(data.your_html);
+      setDiffHtml({ your: data.your_html || '', expected: data.expected_html || '' });
+    } catch {
+      setCases([{ name: 'Backend Unavailable', passed: false, detail: 'Configure MYSQL_URL on Vercel or run `npm run dev:full` locally.' }]);
+    }
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const ta = e.target;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const next = code.substring(0, start) + '    ' + code.substring(end);
+      setCode(next);
+      requestAnimationFrame(() => {
+        ta.selectionStart = ta.selectionEnd = start + 4;
+      });
+    } else if (e.key === 'Enter' && e.ctrlKey && e.shiftKey) {
+      e.preventDefault();
+      checkSQL();
+    } else if (e.key === 'Enter' && e.ctrlKey) {
+      e.preventDefault();
+      runSQL();
+    }
+  }
+
+  return (
+    <div className="app-shell">
+      <header>
+        <div className="brand">
+          <button className="menu-btn" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle Questions">
+            &#9776;
+          </button>
+          <span>DBMS Practice App</span>
+          <span className="tag hide-sm">ST-2 &bull; MySQL 8.0</span>
+        </div>
+        <div className="header-right">
+          <div className="progress-pill">{solved.size}/{QUESTIONS.length} Solved</div>
+          <button className={`conn-btn hide-sm ${connStatus.ok ? 'conn-ok' : 'conn-err'}`} onClick={openConnModal}>
+            {connStatus.label}
+          </button>
+          <div className="user-pill">
+            <span className="hide-sm">Hi, {user.name.split(' ')[0]}</span>
+            <button className="logout-btn" onClick={onLogout}>Switch User</button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile / Tablet Pane Switcher */}
+      <div className="mobile-switcher">
+        <button className={mobilePane === 'question' ? 'active' : ''} onClick={() => setMobilePane('question')}>
+          Question &amp; Schema
+        </button>
+        <button className={mobilePane === 'editor' ? 'active' : ''} onClick={() => setMobilePane('editor')}>
+          SQL Editor &amp; Output
+        </button>
+      </div>
+
+      <div className="main">
+        {sidebarOpen && <div className="drawer-backdrop" onClick={() => setSidebarOpen(false)} />}
+        <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
+          <div className="filters">
+            {categories.map((c) => (
+              <button
+                key={c.name}
+                className={`filter-btn ${c.name === activeCategory ? 'active' : ''}`}
+                onClick={() => setActiveCategory(c.name)}
+              >
+                {c.name} ({c.count})
+              </button>
+            ))}
+          </div>
+          <div className="q-list">
+            {filteredQuestions.map((q) => (
+              <div
+                key={q.id}
+                className={`q-item ${q.id === currentQ.id ? 'active' : ''} ${solved.has(q.id) ? 'solved' : ''}`}
+                onClick={() => selectQuestion(q.id)}
+              >
+                <div className="q-left">
+                  <span className="q-num">{q.id}</span>
+                  <span className="q-title" title={q.title}>{q.title}</span>
+                </div>
+                {solved.has(q.id) && <span className="badge-solved">&#10003;</span>}
+              </div>
+            ))}
+          </div>
+        </aside>
+
+        <section className={`question-pane ${mobilePane === 'question' ? 'mobile-active' : ''}`}>
+          <div className="q-header">
+            <h2>{currentQ.id}. {currentQ.title}</h2>
+            <span className={`pill ${currentQ.difficulty}`}>{currentQ.difficulty}</span>
+          </div>
+
+          <div className="statement" dangerouslySetInnerHTML={{ __html: currentQ.statement }} />
+
+          <div className="box">
+            <div className="box-head" onClick={() => setShowSchema(!showSchema)}>
+              <span>Table Schema &amp; Live Sample Data</span>
+              <span className="muted">{showSchema ? 'Hide' : 'Show'}</span>
+            </div>
+            {showSchema && (
+              <div>
+                <pre>{currentQ.schema_display}</pre>
+                <div className="schema-tables" dangerouslySetInnerHTML={{ __html: liveSchemaHtml }} />
+              </div>
+            )}
+          </div>
+
+          <div className="box">
+            <div className="box-head" onClick={() => setShowHint(!showHint)}>
+              <span>Exam Hint</span>
+              <span className="muted">{showHint ? 'Hide' : 'Show'}</span>
+            </div>
+            {showHint && <div style={{ marginTop: 8, fontSize: 12.5, color: '#2e7d32' }}>{currentQ.hint}</div>}
+          </div>
+
+          <div className="box">
+            <div className="box-head" onClick={() => setShowSolution(!showSolution)}>
+              <span>Reference Solution</span>
+              <button className="btn-sm" onClick={(e) => { e.stopPropagation(); setCode(currentQ.solution); setMobilePane('editor'); }}>
+                Load into Editor
+              </button>
+            </div>
+            {showSolution && <pre>{currentQ.solution}</pre>}
+          </div>
+        </section>
+
+        <section className={`workspace ${mobilePane === 'editor' ? 'mobile-active' : ''}`}>
+          <div className="editor-toolbar">
+            <div className="left">
+              <span className="engine-tag">MySQL 8.0</span>
+              <span className="hide-sm"><code>Ctrl+Enter</code> Run &bull; <code>Ctrl+Shift+Enter</code> Check</span>
+            </div>
+            <div className="actions">
+              <button className="btn btn-reset" onClick={handleReset}>Reset</button>
+              <button className="btn btn-run" onClick={runSQL}>&#9654; Run</button>
+              <button className="btn btn-check" onClick={checkSQL}>&#10004; Check</button>
+            </div>
+          </div>
+
+          <textarea
+            id="sqlEditor"
+            spellCheck={false}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Write your MySQL query, procedure, function, view, or trigger here..."
+          />
+
+          <div className="output-panel">
+            <div className="tabs">
+              <div className={`tab ${activeTab === 'cases' ? 'active' : ''}`} onClick={() => setActiveTab('cases')}>Test Cases</div>
+              <div className={`tab ${activeTab === 'console' ? 'active' : ''}`} onClick={() => setActiveTab('console')}>Console</div>
+              <div className={`tab ${activeTab === 'diff' ? 'active' : ''}`} onClick={() => setActiveTab('diff')}>Diff</div>
+            </div>
+
+            {activeTab === 'cases' && (
+              <div className="tab-body">
+                {cases.length === 0 ? (
+                  <p className="muted">Click <b>Check</b> to verify your solution against hidden test cases.</p>
+                ) : (
+                  cases.map((c, idx) => (
+                    <div key={idx} className={`case-card ${c.passed ? 'case-pass' : 'case-fail'}`}>
+                      <strong>{c.passed ? '✓ PASS' : '✗ FAIL'} &mdash; {c.name}</strong><br />
+                      <span>{c.detail}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {activeTab === 'console' && (
+              <div className="tab-body" dangerouslySetInnerHTML={{ __html: consoleHtml }} />
+            )}
+
+            {activeTab === 'diff' && (
+              <div className="tab-body">
+                <div className="diff-grid">
+                  <div className="diff-col">
+                    <h4>Your Output</h4>
+                    <div dangerouslySetInnerHTML={{ __html: diffHtml.your || '<p class="muted">No table output</p>' }} />
+                  </div>
+                  <div className="diff-col">
+                    <h4>Expected Output</h4>
+                    <div dangerouslySetInnerHTML={{ __html: diffHtml.expected || '<p class="muted">No table output</p>' }} />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {modalOpen && (
+        <div className="modal-bg open">
+          <div className="modal">
+            <h3>Local MySQL 8.0 Connection</h3>
+            <p className="muted" style={{ marginTop: 0 }}>Saved locally in <code>.mysql_config.json</code> (gitignored).</p>
+            <div className="field"><label>Host</label><input value={cfg.host} onChange={(e) => setCfg({ ...cfg, host: e.target.value })} /></div>
+            <div className="field"><label>Port</label><input type="number" value={cfg.port} onChange={(e) => setCfg({ ...cfg, port: e.target.value })} /></div>
+            <div className="field"><label>User</label><input value={cfg.user} onChange={(e) => setCfg({ ...cfg, user: e.target.value })} /></div>
+            <div className="field"><label>Password</label><input type="password" value={cfg.password} onChange={(e) => setCfg({ ...cfg, password: e.target.value })} placeholder="Enter MySQL root password" /></div>
+            {cfgErr && <div className="muted" style={{ color: '#c62828', marginBottom: 8 }}>{cfgErr}</div>}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button className="btn btn-reset" onClick={() => setModalOpen(false)}>Cancel</button>
+              <button className="btn btn-run" onClick={saveConfig}>Connect &amp; Save</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
