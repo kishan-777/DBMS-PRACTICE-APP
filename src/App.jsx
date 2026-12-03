@@ -546,17 +546,88 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       const ta = e.target;
       const start = ta.selectionStart;
       const end = ta.selectionEnd;
+      if (e.shiftKey) {
+        const lineStart = code.lastIndexOf('\n', start - 1) + 1;
+        const linePrefix = code.slice(lineStart, start);
+        const removeLen = Math.min(4, (linePrefix.match(/^ +/) || [''])[0].length);
+        if (removeLen > 0) {
+          const next = code.slice(0, lineStart) + code.slice(lineStart + removeLen);
+          setCode(next);
+          requestAnimationFrame(() => {
+            ta.selectionStart = ta.selectionEnd = Math.max(lineStart, start - removeLen);
+          });
+        }
+        return;
+      }
       const next = code.substring(0, start) + '    ' + code.substring(end);
       setCode(next);
       requestAnimationFrame(() => {
         ta.selectionStart = ta.selectionEnd = start + 4;
       });
+    } else if (e.key === '(' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const ta = e.target;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const nextChar = code[end] || '';
+      if (start === end && (!nextChar || /[\s;)]/.test(nextChar))) {
+        e.preventDefault();
+        const next = code.slice(0, start) + '()' + code.slice(end);
+        setCode(next);
+        requestAnimationFrame(() => {
+          ta.selectionStart = ta.selectionEnd = start + 1;
+        });
+      }
+    } else if (e.key === ')' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const ta = e.target;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      if (start === end && code[start] === ')') {
+        e.preventDefault();
+        requestAnimationFrame(() => {
+          ta.selectionStart = ta.selectionEnd = start + 1;
+        });
+      }
     } else if (e.key === 'Enter' && e.ctrlKey && e.shiftKey) {
       e.preventDefault();
       checkSQL();
     } else if (e.key === 'Enter' && e.ctrlKey) {
       e.preventDefault();
       runSQL();
+    } else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const ta = e.target;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const before = code.slice(0, start);
+      const after = code.slice(end);
+      const lineStart = before.lastIndexOf('\n') + 1;
+      const currentLine = before.slice(lineStart);
+      const baseIndent = (currentLine.match(/^[ \t]*/) || [''])[0];
+      const trimmedBefore = before.replace(/[ \t]+$/, '');
+      const trimmedAfter = after.replace(/^[ \t]+/, '');
+      const lastCharBefore = trimmedBefore.slice(-1);
+      const firstCharAfter = trimmedAfter.slice(0, 1);
+
+      if (lastCharBefore === '(' && firstCharAfter === ')') {
+        const innerIndent = baseIndent + '    ';
+        const insert = '\n' + innerIndent + '\n' + baseIndent;
+        const next = before + insert + trimmedAfter;
+        const cursorPos = before.length + 1 + innerIndent.length;
+        setCode(next);
+        requestAnimationFrame(() => {
+          ta.selectionStart = ta.selectionEnd = cursorPos;
+        });
+      } else {
+        const shouldIndent =
+          lastCharBefore === '(' || /\b(BEGIN|THEN|ELSE|LOOP)\s*$/i.test(trimmedBefore);
+        const nextIndent = shouldIndent ? baseIndent + '    ' : baseIndent;
+        const next = before + '\n' + nextIndent + after;
+        const cursorPos = before.length + 1 + nextIndent.length;
+        setCode(next);
+        requestAnimationFrame(() => {
+          ta.selectionStart = ta.selectionEnd = cursorPos;
+        });
+      }
     }
   }
 

@@ -108,6 +108,96 @@ export function normalizeHtmlTables(html) {
   return matches.join('').replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Replace whole-word identifier references outside quotes and comments so table/view/routine
+ * names match the exact casing stored in MySQL (handles Linux lower_case_table_names=0).
+ */
+function alignIdentifiers(sql, canonicalNames) {
+  if (!sql || !canonicalNames || canonicalNames.length === 0) return sql;
+  const map = new Map();
+  for (const name of canonicalNames) {
+    if (name) map.set(name.toLowerCase(), name);
+  }
+  let out = '';
+  let i = 0;
+  const n = sql.length;
+  while (i < n) {
+    const ch = sql[i];
+    // Single or double quoted string literal
+    if (ch === "'" || ch === '"') {
+      const q = ch;
+      let j = i + 1;
+      while (j < n) {
+        if (sql[j] === '\\') { j += 2; continue; }
+        if (sql[j] === q) {
+          if (sql[j + 1] === q) { j += 2; continue; }
+          j++;
+          break;
+        }
+        j++;
+      }
+      out += sql.slice(i, j);
+      i = j;
+    } else if (ch === '-' && sql[i + 1] === '-') {
+      const end = sql.indexOf('\n', i);
+      const j = end === -1 ? n : end + 1;
+      out += sql.slice(i, j);
+      i = j;
+    } else if (ch === '/' && sql[i + 1] === '*') {
+      const end = sql.indexOf('*/', i + 2);
+      const j = end === -1 ? n : end + 2;
+      out += sql.slice(i, j);
+      i = j;
+    } else if (/[A-Za-z_]/.test(ch)) {
+      let j = i + 1;
+      while (j < n && /[A-Za-z0-9_]/.test(sql[j])) j++;
+      const word = sql.slice(i, j);
+      const prevNonSpace = out.trimEnd().slice(-1);
+      // Do not rewrite column names after a dot (e.g. tbl.col)
+      if (prevNonSpace !== '.' && map.has(word.toLowerCase())) {
+        out += map.get(word.toLowerCase());
+      } else {
+        out += word;
+      }
+      i = j;
+    } else {
+      out += ch;
+      i++;
+    }
+  }
+  return out;
+}
+
+function collectDeclaredObjectNames(sql) {
+  const names = [];
+  const seen = new Set();
+  const re = /\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|VIEW|PROCEDURE|FUNCTION|TRIGGER)\s+(?:IF\s+NOT\s+EXISTS\s+)?`?([A-Za-z_][A-Za-z0-9_]*)`?/gi;
+  let m;
+  while ((m = re.exec(sql || '')) !== null) {
+    const key = m[1].toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      names.push(m[1]);
+    }
+  }
+  return names;
+}
+
+async function getDbObjectNames(conn) {
+  const names = [];
+  try {
+    const [tbls] = await conn.query(
+      'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()'
+    );
+    for (const t of tbls) names.push(t.TABLE_NAME);
+    const [routines] = await conn.query(
+      'SELECT ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = DATABASE()'
+    );
+    for (const r of routines) names.push(r.ROUTINE_NAME);
+  } catch {}
+  return names;
+}
+
 export async function resetAndRun(setupSql, userSql, postSql) {
   const cfg = getDbConfig();
   let conn;
@@ -147,30 +237,43 @@ export async function resetAndRun(setupSql, userSql, postSql) {
       }
     }
 
-    const parts = [];
-    if (setupSql && setupSql.trim()) parts.push(setupSql.trim());
-    const norm = normalizeUserSql(userSql);
-    if (norm) parts.push(norm);
-    if (postSql && postSql.trim()) parts.push('DELIMITER ;\n' + postSql.trim());
-
-    const stmts = splitSqlStatements(parts.join('\n'));
     const htmlParts = [];
 
-    for (const stmt of stmts) {
-      const [result, fields] = await conn.query(stmt);
-      // CALL returns array of result sets + OkPacket
-      if (Array.isArray(result)) {
-        if (fields && Array.isArray(fields) && fields.length > 0 && !Array.isArray(fields[0])) {
-          htmlParts.push(rowsToHtmlTable(result, fields));
-        } else if (Array.isArray(fields)) {
-          // Multi-result from CALL
-          for (let i = 0; i < result.length; i++) {
-            if (Array.isArray(result[i]) && fields[i]) {
-              htmlParts.push(rowsToHtmlTable(result[i], fields[i]));
+    const runStatements = async (stmts) => {
+      for (const stmt of stmts) {
+        const [result, fields] = await conn.query(stmt);
+        // CALL returns array of result sets + OkPacket
+        if (Array.isArray(result)) {
+          if (fields && Array.isArray(fields) && fields.length > 0 && !Array.isArray(fields[0])) {
+            htmlParts.push(rowsToHtmlTable(result, fields));
+          } else if (Array.isArray(fields)) {
+            // Multi-result from CALL
+            for (let i = 0; i < result.length; i++) {
+              if (Array.isArray(result[i]) && fields[i]) {
+                htmlParts.push(rowsToHtmlTable(result[i], fields[i]));
+              }
             }
           }
         }
       }
+    };
+
+    if (setupSql && setupSql.trim()) {
+      await runStatements(splitSqlStatements(setupSql.trim()));
+    }
+
+    const norm = normalizeUserSql(userSql);
+    if (norm) {
+      const setupNames = await getDbObjectNames(conn);
+      const userDeclared = collectDeclaredObjectNames(norm);
+      const alignedUserSql = alignIdentifiers(norm, [...setupNames, ...userDeclared]);
+      await runStatements(splitSqlStatements(alignedUserSql));
+    }
+
+    if (postSql && postSql.trim()) {
+      const allNames = await getDbObjectNames(conn);
+      const alignedPostSql = alignIdentifiers('DELIMITER ;\n' + postSql.trim(), allNames);
+      await runStatements(splitSqlStatements(alignedPostSql));
     }
 
     return { ok: true, stdout: htmlParts.join('\n'), stderr: '' };
