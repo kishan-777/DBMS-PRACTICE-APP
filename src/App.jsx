@@ -105,11 +105,9 @@ export default function App() {
     return (
       <div className="login-page">
         <div className="login-card">
-          <div className="login-badge">MySQL 8.0 &bull; Interactive SQL Lab</div>
-          <h1>DBMS Practice App</h1>
-          <p className="login-sub">
-            Practice 34 SQL Coding Questions covering Normalization, Views, Stored Procedures, Control Flow, Cursors, Functions &amp; Triggers.
-          </p>
+          <div className="login-hero">
+            <img src="/queryquest-hero.jpg" alt="QueryQuest — Practice Queries. Master Databases." />
+          </div>
 
           {!otpStep ? (
             <form onSubmit={handleSendOtp} className="login-form">
@@ -414,8 +412,9 @@ function PracticeWorkspace({ user, onLogout }) {
           <button className="menu-btn" onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Toggle Questions">
             &#9776;
           </button>
-          <span>DBMS Practice App</span>
-          <span className="tag hide-sm">MySQL 8.0 Lab</span>
+          <img src="/queryquest-hero.jpg" alt="QueryQuest" className="brand-logo" />
+          <span className="brand-wordmark">Query<span className="brand-blue">Quest</span></span>
+          <span className="tag hide-sm">MySQL 8.0</span>
         </div>
         <div className="header-right">
           <div className="progress-pill">{solved.size}/{QUESTIONS.length} Solved</div>

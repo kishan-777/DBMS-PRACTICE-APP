@@ -36,12 +36,12 @@ export default async function handler(req, res) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: process.env.MAIL_FROM || 'DBMS Practice App <onboarding@resend.dev>',
+          from: process.env.MAIL_FROM || 'QueryQuest <onboarding@resend.dev>',
           to: [cleanEmail],
-          subject: `Your DBMS Practice App Sign-In Code: ${code}`,
+          subject: `Your QueryQuest Sign-In Code: ${code}`,
           html: `<div style="font-family:sans-serif;padding:16px">
             <h2>Hi ${cleanName},</h2>
-            <p>Your 4-digit sign-in code for <b>DBMS Practice App</b> is:</p>
+            <p>Your 4-digit sign-in code for <b>QueryQuest</b> is:</p>
             <div style="font-size:32px;font-weight:700;letter-spacing:6px;color:#0d47a1;margin:14px 0">${code}</div>
             <p style="color:#546e7a;font-size:13px">This code expires in 10 minutes.</p>
           </div>`,
@@ -69,12 +69,12 @@ export default async function handler(req, res) {
         },
       });
       await transporter.sendMail({
-        from: process.env.MAIL_FROM || `"DBMS Practice App" <${process.env.SMTP_USER}>`,
+        from: process.env.MAIL_FROM || `"QueryQuest" <${process.env.SMTP_USER}>`,
         to: cleanEmail,
-        subject: `Your DBMS Practice App Sign-In Code: ${code}`,
+        subject: `Your QueryQuest Sign-In Code: ${code}`,
         html: `<div style="font-family:sans-serif;padding:16px">
           <h2>Hi ${cleanName},</h2>
-          <p>Your 4-digit sign-in code for <b>DBMS Practice App</b> is:</p>
+          <p>Your 4-digit sign-in code for <b>QueryQuest</b> is:</p>
           <div style="font-size:32px;font-weight:700;letter-spacing:6px;color:#0d47a1;margin:14px 0">${code}</div>
           <p style="color:#546e7a;font-size:13px">This code expires in 10 minutes.</p>
         </div>`,
