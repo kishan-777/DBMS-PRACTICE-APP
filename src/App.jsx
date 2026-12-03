@@ -249,6 +249,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
 
   const [solvedMenuOpen, setSolvedMenuOpen] = useState(false);
   const [submitModal, setSubmitModal] = useState(null); // null | { loading, passed, cases, error }
+  const [busyAction, setBusyAction] = useState(null); // 'run' | 'check' | 'submit' | null
   const solvedMenuRef = useRef(null);
   const editorRef = useRef(null);
   const resetUndoRef = useRef(null);
@@ -445,6 +446,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   }
 
   async function handleOpenSubmit() {
+    setBusyAction('submit');
     setActiveTab('cases');
     setSubmitModal({ loading: true, passed: false, cases: [], error: '' });
     try {
@@ -471,10 +473,13 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         cases: [],
         error: 'Could not reach MySQL backend to verify submission.',
       });
+    } finally {
+      setBusyAction(null);
     }
   }
 
   async function runSQL() {
+    setBusyAction('run');
     setActiveTab('console');
     setConsoleHtml('<p class="muted">Running in MySQL 8.0...</p>');
     try {
@@ -493,10 +498,13 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       setConsoleHtml(html);
     } catch {
       setConsoleHtml('<div class="console-err">MySQL backend unavailable. Configure MYSQL_URL on Vercel or run `npm run dev:full` locally.</div>');
+    } finally {
+      setBusyAction(null);
     }
   }
 
   async function checkSQL() {
+    setBusyAction('check');
     setActiveTab('cases');
     setCases([]);
     try {
@@ -518,6 +526,8 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       setDiffHtml({ your: data.your_html || '', expected: data.expected_html || '' });
     } catch {
       setCases([{ name: 'Backend Unavailable', passed: false, detail: 'Configure MYSQL_URL on Vercel or run `npm run dev:full` locally.' }]);
+    } finally {
+      setBusyAction(null);
     }
   }
 
@@ -555,12 +565,12 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       <header>
         <div className="brand">
           <button
-            className="menu-btn"
+            className={`menu-btn ${sidebarOpen ? 'is-open' : ''}`}
             onClick={() => setSidebarOpen(!sidebarOpen)}
             aria-label="Toggle Questions List"
             title="Show / Hide Questions List"
           >
-            &#9776; <span className="hide-sm">Questions</span>
+            <span className="menu-icon">&#9776;</span> <span className="hide-sm">Questions</span>
           </button>
           <img src="/queryquest-hero.jpg" alt="QueryQuest" className="brand-logo" />
           <span className="brand-wordmark">Query<span className="brand-blue">Quest</span></span>
@@ -570,11 +580,12 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
           <div className="solved-dropdown-wrap" ref={solvedMenuRef}>
             <button
               type="button"
-              className="progress-pill progress-btn"
+              className={`progress-pill progress-btn ${solvedMenuOpen ? 'is-open' : ''}`}
               onClick={() => setSolvedMenuOpen((o) => !o)}
               title="View solved questions"
             >
-              {solved.size}/{QUESTIONS.length} Solved &#9662;
+              <span>{solved.size}/{QUESTIONS.length} Solved</span>
+              <span className="chev">&#9662;</span>
             </button>
             {solvedMenuOpen && (
               <div className="solved-dropdown">
@@ -819,9 +830,15 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             </div>
             <div className="actions">
               <button className="btn btn-reset" onClick={handleReset} title="Reset to starter code (Ctrl+Z to undo)">Reset</button>
-              <button className="btn btn-run" onClick={runSQL}>&#9654; Run</button>
-              <button className="btn btn-check" onClick={checkSQL}>&#10004; Check</button>
-              <button className="btn btn-submit" onClick={handleOpenSubmit}>Submit</button>
+              <button className={`btn btn-run ${busyAction === 'run' ? 'is-busy' : ''}`} onClick={runSQL} disabled={!!busyAction}>
+                {busyAction === 'run' ? <><span className="btn-spinner" /> Running...</> : <>&#9654; Run</>}
+              </button>
+              <button className={`btn btn-check ${busyAction === 'check' ? 'is-busy' : ''}`} onClick={checkSQL} disabled={!!busyAction}>
+                {busyAction === 'check' ? <><span className="btn-spinner" /> Checking...</> : <>&#10004; Check</>}
+              </button>
+              <button className={`btn btn-submit ${busyAction === 'submit' ? 'is-busy' : ''}`} onClick={handleOpenSubmit} disabled={!!busyAction}>
+                {busyAction === 'submit' ? <><span className="btn-spinner" /> Submitting...</> : 'Submit'}
+              </button>
             </div>
           </div>
 
