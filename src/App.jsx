@@ -247,9 +247,27 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   const [cfg, setCfg] = useState({ host: 'localhost', port: 3306, user: 'root', password: '' });
   const [cfgErr, setCfgErr] = useState('');
 
+  const [solvedMenuOpen, setSolvedMenuOpen] = useState(false);
+  const [submitModal, setSubmitModal] = useState(null); // null | { loading, passed, cases, error }
+  const solvedMenuRef = useRef(null);
+  const editorRef = useRef(null);
+  const resetUndoRef = useRef(null);
+
   const currentQ = useMemo(() => QUESTIONS.find((q) => q.id === currentId) || QUESTIONS[0], [currentId]);
   const parsedTables = useMemo(() => parseQuestionTables(currentQ), [currentQ]);
   const currentIdx = useMemo(() => QUESTIONS.findIndex((q) => q.id === currentQ.id), [currentQ.id]);
+  const solvedQuestions = useMemo(() => QUESTIONS.filter((q) => solved.has(q.id)), [solved]);
+
+  useEffect(() => {
+    if (!solvedMenuOpen) return;
+    const onDocClick = (e) => {
+      if (solvedMenuRef.current && !solvedMenuRef.current.contains(e.target)) {
+        setSolvedMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [solvedMenuOpen]);
 
   function startVerticalResize(e) {
     e.preventDefault();
@@ -395,8 +413,65 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   }
 
   function handleReset() {
+    if (code !== currentQ.starter_code) {
+      resetUndoRef.current = { qid: currentQ.id, prevCode: code };
+    }
     localStorage.removeItem(userStorageKey(ukey, `code_${currentQ.id}`));
-    setCode(currentQ.starter_code);
+    const ta = editorRef.current;
+    if (ta) {
+      ta.focus();
+      ta.select();
+      try {
+        if (!document.execCommand('insertText', false, currentQ.starter_code)) {
+          setCode(currentQ.starter_code);
+        }
+      } catch {
+        setCode(currentQ.starter_code);
+      }
+    } else {
+      setCode(currentQ.starter_code);
+    }
+  }
+
+  function markSolvedAndClose(goToNext) {
+    const nextSolved = new Set(solved);
+    nextSolved.add(currentQ.id);
+    setSolved(nextSolved);
+    localStorage.setItem(userStorageKey(ukey, 'solved'), JSON.stringify([...nextSolved]));
+    setSubmitModal(null);
+    if (goToNext && currentIdx < QUESTIONS.length - 1) {
+      selectQuestion(QUESTIONS[currentIdx + 1].id);
+    }
+  }
+
+  async function handleOpenSubmit() {
+    setActiveTab('cases');
+    setSubmitModal({ loading: true, passed: false, cases: [], error: '' });
+    try {
+      const res = await fetch('/api/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: currentQ.id, code }),
+      });
+      const data = await res.json();
+      setCases(data.cases || []);
+      if (data.error) setConsoleHtml(`<div class="console-err">${escapeHtml(data.error)}</div>`);
+      else if (data.your_html) setConsoleHtml(data.your_html);
+      setDiffHtml({ your: data.your_html || '', expected: data.expected_html || '' });
+      setSubmitModal({
+        loading: false,
+        passed: !!data.passed,
+        cases: data.cases || [],
+        error: data.error || '',
+      });
+    } catch {
+      setSubmitModal({
+        loading: false,
+        passed: false,
+        cases: [],
+        error: 'Could not reach MySQL backend to verify submission.',
+      });
+    }
   }
 
   async function runSQL() {
@@ -447,6 +522,15 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   }
 
   function handleKeyDown(e) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      if (resetUndoRef.current && resetUndoRef.current.qid === currentQ.id && code === currentQ.starter_code) {
+        e.preventDefault();
+        const restored = resetUndoRef.current.prevCode;
+        resetUndoRef.current = null;
+        setCode(restored);
+        return;
+      }
+    }
     if (e.key === 'Tab') {
       e.preventDefault();
       const ta = e.target;
@@ -483,7 +567,46 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
           <span className="tag hide-sm">MySQL 8.0</span>
         </div>
         <div className="header-right">
-          <div className="progress-pill">{solved.size}/{QUESTIONS.length} Solved</div>
+          <div className="solved-dropdown-wrap" ref={solvedMenuRef}>
+            <button
+              type="button"
+              className="progress-pill progress-btn"
+              onClick={() => setSolvedMenuOpen((o) => !o)}
+              title="View solved questions"
+            >
+              {solved.size}/{QUESTIONS.length} Solved &#9662;
+            </button>
+            {solvedMenuOpen && (
+              <div className="solved-dropdown">
+                <div className="solved-dropdown-head">
+                  Completed Questions ({solvedQuestions.length}/{QUESTIONS.length})
+                </div>
+                {solvedQuestions.length === 0 ? (
+                  <div className="solved-dropdown-empty">
+                    No questions solved yet. Pass <b>Check</b> or <b>Submit</b> to track progress!
+                  </div>
+                ) : (
+                  <div className="solved-dropdown-list">
+                    {solvedQuestions.map((q) => (
+                      <button
+                        key={q.id}
+                        type="button"
+                        className={`solved-dropdown-item ${q.id === currentQ.id ? 'active' : ''}`}
+                        onClick={() => {
+                          selectQuestion(q.id);
+                          setSolvedMenuOpen(false);
+                        }}
+                      >
+                        <span className="sd-num">{q.id}</span>
+                        <span className="sd-title">{q.title}</span>
+                        <span className="sd-check">&#10003;</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
           <button
             className="theme-btn"
             onClick={onToggleTheme}
@@ -554,6 +677,11 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             <div className="q-header-left">
               <h2>{currentQ.id}. {currentQ.title}</h2>
               <span className={`pill ${currentQ.difficulty}`}>{currentQ.difficulty}</span>
+              {solved.has(currentQ.id) && (
+                <span className="solved-header-badge" title="Question Completed">
+                  &#10003; Solved
+                </span>
+              )}
             </div>
             <button
               className="btn-expand hide-sm"
@@ -690,13 +818,15 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               <span className="hide-sm"><code>Ctrl+Enter</code> Run &bull; <code>Ctrl+Shift+Enter</code> Check</span>
             </div>
             <div className="actions">
-              <button className="btn btn-reset" onClick={handleReset}>Reset</button>
+              <button className="btn btn-reset" onClick={handleReset} title="Reset to starter code (Ctrl+Z to undo)">Reset</button>
               <button className="btn btn-run" onClick={runSQL}>&#9654; Run</button>
               <button className="btn btn-check" onClick={checkSQL}>&#10004; Check</button>
+              <button className="btn btn-submit" onClick={handleOpenSubmit}>Submit</button>
             </div>
           </div>
 
           <textarea
+            ref={editorRef}
             id="sqlEditor"
             spellCheck={false}
             value={code}
@@ -755,6 +885,58 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
           </div>
         </section>
       </div>
+
+      {submitModal && (
+        <div className="modal-bg open" onClick={() => !submitModal.loading && setSubmitModal(null)}>
+          <div className="modal submit-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Submit Question {currentQ.id}</h3>
+            {submitModal.loading ? (
+              <p className="muted" style={{ margin: '12px 0' }}>Verifying your SQL against MySQL 8.0 test cases...</p>
+            ) : (
+              <>
+                <div className={`submit-status ${submitModal.passed ? 'pass' : 'fail'}`}>
+                  {submitModal.passed
+                    ? '✓ All Test Cases Passed! Ready to submit.'
+                    : '✗ Some test cases did not pass yet.'}
+                </div>
+                {submitModal.error && (
+                  <div className="console-err" style={{ marginBottom: 12 }}>{submitModal.error}</div>
+                )}
+                {submitModal.cases.length > 0 && (
+                  <div className="submit-cases-summary">
+                    {submitModal.cases.map((c, i) => (
+                      <div key={i} className={`submit-case-row ${c.passed ? 'ok' : 'bad'}`}>
+                        <span>{c.passed ? '✓' : '✗'} {c.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="submit-modal-actions">
+                  <button className="btn btn-reset" onClick={() => setSubmitModal(null)}>Cancel</button>
+                  <button
+                    className="btn btn-run"
+                    onClick={() => markSolvedAndClose(false)}
+                    disabled={!submitModal.passed}
+                    title={submitModal.passed ? 'Save as solved and stay on this question' : 'Pass all test cases first to submit'}
+                  >
+                    Submit &amp; Stay
+                  </button>
+                  {currentIdx < QUESTIONS.length - 1 && (
+                    <button
+                      className="btn btn-check"
+                      onClick={() => markSolvedAndClose(true)}
+                      disabled={!submitModal.passed}
+                      title={submitModal.passed ? 'Save as solved and open next question' : 'Pass all test cases first to submit'}
+                    >
+                      Submit &amp; Go to Next &rarr;
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {modalOpen && (
         <div className="modal-bg open">
