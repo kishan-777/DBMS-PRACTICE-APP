@@ -699,6 +699,37 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
           ta.selectionStart = ta.selectionEnd = start + 1;
         });
       }
+    } else if (e.key === '/' && (e.ctrlKey || e.metaKey) && !e.altKey) {
+      e.preventDefault();
+      const ta = e.target;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const blockStart = code.lastIndexOf('\n', start - 1) + 1;
+      const rawEnd = code.indexOf('\n', end > start && code[end - 1] === '\n' ? end - 1 : end);
+      const blockEnd = rawEnd === -1 ? code.length : rawEnd;
+      const block = code.slice(blockStart, blockEnd);
+      const lines = block.split('\n');
+      const nonEmpty = lines.filter((l) => l.trim() !== '');
+      const allCommented = nonEmpty.length > 0 && nonEmpty.every((l) => /^\s*--(\s|$)/.test(l));
+      const updatedLines = lines.map((line) => {
+        if (allCommented) {
+          return line.replace(/^(\s*)--\s?/, '$1');
+        }
+        return line.trim() === '' ? line : line.replace(/^(\s*)/, '$1-- ');
+      });
+      const updatedBlock = updatedLines.join('\n');
+      const next = code.slice(0, blockStart) + updatedBlock + code.slice(blockEnd);
+      setCode(next);
+      requestAnimationFrame(() => {
+        if (start === end) {
+          const delta = updatedBlock.length - block.length;
+          const pos = Math.max(blockStart, start + delta);
+          ta.selectionStart = ta.selectionEnd = pos;
+        } else {
+          ta.selectionStart = blockStart;
+          ta.selectionEnd = blockStart + updatedBlock.length;
+        }
+      });
     } else if (e.key === 'Enter' && e.ctrlKey && e.shiftKey) {
       e.preventDefault();
       checkSQL();
@@ -1118,7 +1149,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               <div className="editor-toolbar">
             <div className="left">
               <span className="engine-tag">MySQL 8.0</span>
-              <span className="hide-sm"><code>Ctrl+Enter</code> Run &bull; <code>Ctrl+Shift+Enter</code> Check</span>
+              <span className="hide-sm"><code>Ctrl+Enter</code> Run &bull; <code>Ctrl+Shift+Enter</code> Check &bull; <code>Ctrl+/</code> Comment</span>
             </div>
             <div className="actions">
               <button className="btn btn-reset" onClick={handleReset} title="Reset to starter code (Ctrl+Z to undo)">Reset</button>
