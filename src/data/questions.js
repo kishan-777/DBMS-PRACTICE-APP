@@ -1,4 +1,4 @@
-// Set 1 ETE — 44 Coding Questions + 10 Practice MCQs
+// Set 1 ETE — 45 Coding Questions + 10 Practice MCQs (55 Total)
 export const SECTIONS = ['Set 1 ETE'];
 export const QUESTIONS = [
   {
@@ -155,6 +155,21 @@ export const QUESTIONS = [
     "id": 11,
     "section": "Set 1 ETE",
     "type": "coding",
+    "title": "ETE PQ11: Department Average Salary (> 55000)",
+    "category": "Aggregates",
+    "difficulty": "Medium",
+    "statement": "Show <code>dept_id</code>, number of employees (<code>emp_count</code>) and average salary (<code>avg_salary</code>, 2 decimals) for every department whose average salary is more than <code>55000</code>. Employees without department must be ignored. Highest average first.",
+    "schema_display": "Table: employees(emp_id, emp_name, dept_id, salary, hire_date, city)",
+    "setup_sql": "DROP TABLE IF EXISTS employees;\nDROP TABLE IF EXISTS departments;\nCREATE TABLE departments (\n    dept_id INT PRIMARY KEY,\n    dept_name VARCHAR(30) NOT NULL,\n    location VARCHAR(20) NOT NULL\n);\nINSERT INTO departments VALUES\n(10, 'Sales', 'Delhi'),\n(20, 'IT', 'Mohali'),\n(30, 'HR', 'Pune'),\n(40, 'Finance', 'Delhi'),\n(50, 'Legal', 'Mohali');\nCREATE TABLE employees (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(40) NOT NULL,\n    dept_id INT NULL,\n    salary DECIMAL(10,2) NOT NULL,\n    hire_date DATE NOT NULL,\n    city VARCHAR(20) NOT NULL,\n    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)\n);\nINSERT INTO employees VALUES\n(101, 'Aman', 10, 45000, '2021-03-15', 'Mohali'),\n(102, 'Riya', 10, 52000, '2020-07-01', 'Delhi'),\n(103, 'Karan', 20, 75000, '2019-01-10', 'Mohali'),\n(104, 'Neha', 20, 68000, '2022-05-20', 'Pune'),\n(105, 'Vikas', 20, 82000, '2018-11-05', 'Delhi'),\n(106, 'Simran', 30, 39000, '2023-02-14', 'Pune'),\n(107, 'Arjun', 30, 41000, '2021-09-09', 'Mohali'),\n(108, 'Pooja', 40, 58000, '2020-12-12', 'Delhi'),\n(109, 'Rohit', 40, 61000, '2019-06-30', 'Mohali'),\n(110, 'Isha', NULL, 48000, '2023-08-01', 'Pune');",
+    "starter_code": "/* Write your GROUP BY + HAVING query */\n",
+    "verify_sql": "",
+    "hint": "WHERE dept_id IS NOT NULL GROUP BY dept_id HAVING AVG(salary) > 55000 ORDER BY avg_salary DESC;",
+    "solution": "SELECT dept_id,\n       COUNT(*) AS emp_count,\n       ROUND(AVG(salary), 2) AS avg_salary\nFROM employees\nWHERE dept_id IS NOT NULL\nGROUP BY dept_id\nHAVING AVG(salary) > 55000\nORDER BY avg_salary DESC;"
+  },
+  {
+    "id": 12,
+    "section": "Set 1 ETE",
+    "type": "coding",
     "title": "ETE PQ12: Top Spending Delivered Customers",
     "category": "Aggregates",
     "difficulty": "Medium",
@@ -167,7 +182,7 @@ export const QUESTIONS = [
     "solution": "SELECT c.customer_name, SUM(oi.qty * p.price) AS total_spent\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nJOIN order_items oi ON o.order_id = oi.order_id\nJOIN products p ON oi.product_id = p.product_id\nWHERE o.status = 'Delivered'\nGROUP BY c.customer_id, c.customer_name\nHAVING SUM(oi.qty * p.price) > 10000\nORDER BY total_spent DESC;"
   },
   {
-    "id": 12,
+    "id": 13,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ13: Orders with Customer Name (INNER JOIN)",
@@ -182,7 +197,7 @@ export const QUESTIONS = [
     "solution": "SELECT o.order_id, c.customer_name, o.order_date, o.status\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.customer_id\nORDER BY o.order_id;"
   },
   {
-    "id": 13,
+    "id": 14,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ14: Customers with No Orders (LEFT JOIN)",
@@ -197,7 +212,7 @@ export const QUESTIONS = [
     "solution": "SELECT c.customer_id, c.customer_name\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL;"
   },
   {
-    "id": 14,
+    "id": 15,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ15: FULL JOIN Simulation (UNION)",
@@ -212,7 +227,7 @@ export const QUESTIONS = [
     "solution": "SELECT e.emp_name, d.dept_name\nFROM employees e\nLEFT JOIN departments d ON e.dept_id = d.dept_id\nUNION\nSELECT e.emp_name, d.dept_name\nFROM employees e\nRIGHT JOIN departments d ON e.dept_id = d.dept_id\nORDER BY dept_name, emp_name;"
   },
   {
-    "id": 15,
+    "id": 16,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ16: Above Average Salary (Scalar Subquery)",
@@ -227,7 +242,7 @@ export const QUESTIONS = [
     "solution": "SELECT emp_name, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees)\nORDER BY salary DESC;"
   },
   {
-    "id": 16,
+    "id": 17,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ17: Ordered 'Monitor' (Nested IN Subqueries)",
@@ -242,7 +257,7 @@ export const QUESTIONS = [
     "solution": "SELECT customer_name\nFROM customers\nWHERE customer_id IN (\n    SELECT customer_id\n    FROM orders\n    WHERE order_id IN (\n        SELECT order_id\n        FROM order_items\n        WHERE product_id IN (\n            SELECT product_id FROM products WHERE product_name = 'Monitor'\n        )\n    )\n)\nORDER BY customer_name;"
   },
   {
-    "id": 17,
+    "id": 18,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ18: Above Department Average (Correlated Subquery)",
@@ -257,7 +272,7 @@ export const QUESTIONS = [
     "solution": "SELECT e1.emp_name, e1.dept_id, e1.salary\nFROM employees e1\nWHERE e1.salary > (\n    SELECT AVG(e2.salary)\n    FROM employees e2\n    WHERE e2.dept_id = e1.dept_id\n)\nORDER BY e1.emp_id;"
   },
   {
-    "id": 18,
+    "id": 19,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ19: Combined Unique Cities (UNION)",
@@ -272,7 +287,7 @@ export const QUESTIONS = [
     "solution": "SELECT city FROM employees\nUNION\nSELECT city FROM customers\nORDER BY city;"
   },
   {
-    "id": 19,
+    "id": 20,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ20: INTERSECT & MINUS Ideas with IN / NOT IN",
@@ -287,7 +302,7 @@ export const QUESTIONS = [
     "solution": "SELECT customer_name\nFROM customers\nWHERE customer_id IN (\n    SELECT o.customer_id FROM orders o\n    JOIN order_items oi ON o.order_id = oi.order_id\n    JOIN products p ON oi.product_id = p.product_id\n    WHERE p.product_name = 'Keyboard'\n)\nAND customer_id IN (\n    SELECT o.customer_id FROM orders o\n    JOIN order_items oi ON o.order_id = oi.order_id\n    JOIN products p ON oi.product_id = p.product_id\n    WHERE p.product_name = 'Mouse'\n);\n\nSELECT customer_name\nFROM customers\nWHERE customer_id IN (\n    SELECT o.customer_id FROM orders o\n    JOIN order_items oi ON o.order_id = oi.order_id\n    JOIN products p ON oi.product_id = p.product_id\n    WHERE p.product_name = 'Monitor'\n)\nAND customer_id NOT IN (\n    SELECT o.customer_id FROM orders o\n    JOIN order_items oi ON o.order_id = oi.order_id\n    JOIN products p ON oi.product_id = p.product_id\n    WHERE p.product_name = 'Webcam'\n);"
   },
   {
-    "id": 20,
+    "id": 21,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ21: DCL (CREATE USER & Column GRANT)",
@@ -302,7 +317,7 @@ export const QUESTIONS = [
     "solution": "CREATE USER IF NOT EXISTS 'analyst'@'localhost' IDENTIFIED BY 'Analyst#123';\nGRANT SELECT, UPDATE (price) ON products TO 'analyst'@'localhost';"
   },
   {
-    "id": 21,
+    "id": 22,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ22: Simple View v_delhi_staff",
@@ -317,7 +332,7 @@ export const QUESTIONS = [
     "solution": "CREATE VIEW v_delhi_staff AS\nSELECT emp_id, emp_name, dept_id\nFROM employees\nWHERE city = 'Delhi';\n\nSELECT * FROM v_delhi_staff ORDER BY emp_id;"
   },
   {
-    "id": 22,
+    "id": 23,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ23: Aggregate View v_dept_payroll",
@@ -332,7 +347,7 @@ export const QUESTIONS = [
     "solution": "CREATE VIEW v_dept_payroll AS\nSELECT d.dept_name, COUNT(e.emp_id) AS emp_count, SUM(e.salary) AS total_salary\nFROM departments d\nJOIN employees e ON d.dept_id = e.dept_id\nGROUP BY d.dept_id, d.dept_name;\n\nSELECT * FROM v_dept_payroll\nWHERE total_salary > 100000\nORDER BY total_salary DESC;"
   },
   {
-    "id": 23,
+    "id": 24,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ24: View WITH CHECK OPTION & UPDATE",
@@ -347,7 +362,7 @@ export const QUESTIONS = [
     "solution": "CREATE VIEW v_sales_staff AS\nSELECT emp_id, emp_name, salary, dept_id\nFROM employees\nWHERE dept_id = 10\nWITH CHECK OPTION;\n\nUPDATE v_sales_staff SET salary = salary + 2000 WHERE emp_id = 102;\n\nSELECT emp_id, salary FROM employees WHERE dept_id = 10 ORDER BY emp_id;"
   },
   {
-    "id": 24,
+    "id": 25,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ25: 1NF Unnesting (customer_phone)",
@@ -362,7 +377,7 @@ export const QUESTIONS = [
     "solution": "CREATE TABLE customer_phone (\n    customer_id INT NOT NULL,\n    phone VARCHAR(10) NOT NULL,\n    PRIMARY KEY (customer_id, phone)\n);\nINSERT INTO customer_phone\nSELECT customer_id, phone1 FROM customer_phone_raw WHERE phone1 IS NOT NULL\nUNION ALL\nSELECT customer_id, phone2 FROM customer_phone_raw WHERE phone2 IS NOT NULL\nUNION ALL\nSELECT customer_id, phone3 FROM customer_phone_raw WHERE phone3 IS NOT NULL;"
   },
   {
-    "id": 25,
+    "id": 26,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ26: 2NF Decomposition (project_assign_flat)",
@@ -377,7 +392,7 @@ export const QUESTIONS = [
     "solution": "CREATE TABLE emp_n (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(30)\n);\nCREATE TABLE project_n (\n    project_id INT PRIMARY KEY,\n    project_title VARCHAR(30)\n);\nCREATE TABLE assignment (\n    emp_id INT,\n    project_id INT,\n    hours INT,\n    PRIMARY KEY (emp_id, project_id),\n    FOREIGN KEY (emp_id) REFERENCES emp_n(emp_id),\n    FOREIGN KEY (project_id) REFERENCES project_n(project_id)\n);\nINSERT INTO emp_n SELECT DISTINCT emp_id, emp_name FROM project_assign_flat;\nINSERT INTO project_n SELECT DISTINCT project_id, project_title FROM project_assign_flat;\nINSERT INTO assignment SELECT emp_id, project_id, hours FROM project_assign_flat;"
   },
   {
-    "id": 26,
+    "id": 27,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ27: 3NF Decomposition (emp_dept_flat)",
@@ -392,7 +407,7 @@ export const QUESTIONS = [
     "solution": "CREATE TABLE dept_n (\n    dept_id INT PRIMARY KEY,\n    dept_name VARCHAR(30),\n    dept_location VARCHAR(20)\n);\nCREATE TABLE emp_n3 (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(30),\n    dept_id INT,\n    FOREIGN KEY (dept_id) REFERENCES dept_n(dept_id)\n);\nINSERT INTO dept_n SELECT DISTINCT dept_id, dept_name, dept_location FROM emp_dept_flat;\nINSERT INTO emp_n3 SELECT emp_id, emp_name, dept_id FROM emp_dept_flat;"
   },
   {
-    "id": 27,
+    "id": 28,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ28: Procedure sp_company_summary",
@@ -407,7 +422,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_company_summary()\nBEGIN\n    SELECT (SELECT COUNT(*) FROM employees) AS employees_cnt,\n           (SELECT COUNT(*) FROM customers) AS customers_cnt,\n           (SELECT COUNT(*) FROM products) AS products_cnt;\nEND //\nDELIMITER ;\nCALL sp_company_summary();"
   },
   {
-    "id": 28,
+    "id": 29,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ29: Procedure sp_price_with_gst",
@@ -422,7 +437,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_price_with_gst(IN p_product INT)\nBEGIN\n    DECLARE v_name VARCHAR(30);\n    DECLARE v_price, v_gst, v_total DECIMAL(10,2);\n    SELECT product_name, price INTO v_name, v_price FROM products WHERE product_id = p_product;\n    SET v_gst = ROUND(v_price * 0.18, 2);\n    SET v_total = v_price + v_gst;\n    SELECT v_name AS product_name, v_price AS price, v_gst AS gst, v_total AS total_price;\nEND //\nDELIMITER ;"
   },
   {
-    "id": 29,
+    "id": 30,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ30: Variable Scope (sp_scope_demo)",
@@ -437,7 +452,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_scope_demo()\nBEGIN\n    DECLARE x INT DEFAULT 10;\n    BEGIN\n        DECLARE x INT DEFAULT 20;\n        SET @inner_x = x;\n    END;\n    SET @outer_x = x;\nEND //\nDELIMITER ;\nCALL sp_scope_demo();\nSELECT @inner_x, @outer_x;"
   },
   {
-    "id": 30,
+    "id": 31,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ31: Procedure sp_salary_band (IN/OUT)",
@@ -452,7 +467,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_salary_band(IN p_emp INT, OUT p_band VARCHAR(10))\nBEGIN\n    DECLARE v_sal DECIMAL(10,2);\n    SELECT salary INTO v_sal FROM employees WHERE emp_id = p_emp;\n    IF v_sal >= 70000 THEN\n        SET p_band = 'High';\n    ELSEIF v_sal >= 50000 THEN\n        SET p_band = 'Medium';\n    ELSE\n        SET p_band = 'Low';\n    END IF;\nEND //\nDELIMITER ;"
   },
   {
-    "id": 31,
+    "id": 32,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ32: Procedure sp_order_tier (CASE)",
@@ -467,7 +482,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_order_tier(IN p_total DECIMAL(10,2), OUT p_tier VARCHAR(10))\nBEGIN\n    CASE\n        WHEN p_total >= 20000 THEN SET p_tier = 'Platinum';\n        WHEN p_total >= 10000 THEN SET p_tier = 'Gold';\n        WHEN p_total >= 5000 THEN SET p_tier = 'Silver';\n        ELSE SET p_tier = 'Basic';\n    END CASE;\nEND //\nDELIMITER ;"
   },
   {
-    "id": 32,
+    "id": 33,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ33: WHILE Loop (sp_fill_squares)",
@@ -482,7 +497,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_fill_squares(IN p_n INT)\nBEGIN\n    DECLARE i INT DEFAULT 1;\n    DELETE FROM numbers;\n    WHILE i <= p_n DO\n        INSERT INTO numbers VALUES (i, i * i);\n        SET i = i + 1;\n    END WHILE;\nEND //\nDELIMITER ;\nCALL sp_fill_squares(5);"
   },
   {
-    "id": 33,
+    "id": 34,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ34: Cursor Payroll (sp_payroll_total)",
@@ -497,7 +512,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_payroll_total(IN p_dept INT, OUT p_total DECIMAL(12,2))\nBEGIN\n    DECLARE v_sal DECIMAL(10,2);\n    DECLARE done INT DEFAULT 0;\n    DECLARE cur CURSOR FOR SELECT salary FROM employees WHERE dept_id = p_dept;\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;\n    SET p_total = 0;\n    OPEN cur;\n    read_loop: LOOP\n        FETCH cur INTO v_sal;\n        IF done = 1 THEN LEAVE read_loop; END IF;\n        SET p_total = p_total + v_sal;\n    END LOOP;\n    CLOSE cur;\nEND //\nDELIMITER ;"
   },
   {
-    "id": 34,
+    "id": 35,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ35: EXIT HANDLER 1062 (sp_add_customer)",
@@ -512,7 +527,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_add_customer(IN p_id INT, IN p_name VARCHAR(40), IN p_city VARCHAR(20), OUT p_msg VARCHAR(40))\nBEGIN\n    DECLARE EXIT HANDLER FOR 1062\n        SET p_msg = 'Customer id already exists';\n    INSERT INTO customers VALUES (p_id, p_name, p_city);\n    SET p_msg = 'Customer added';\nEND //\nDELIMITER ;"
   },
   {
-    "id": 35,
+    "id": 36,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ36: SIGNAL & GET DIAGNOSTICS (sp_withdraw)",
@@ -527,7 +542,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_withdraw(IN p_acc INT, IN p_amt DECIMAL(10,2), OUT p_msg VARCHAR(60))\nBEGIN\n    DECLARE v_bal DECIMAL(10,2);\n    DECLARE EXIT HANDLER FOR SQLEXCEPTION\n    BEGIN\n        GET DIAGNOSTICS CONDITION 1 p_msg = MESSAGE_TEXT;\n    END;\n    IF p_amt <= 0 THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid amount';\n    END IF;\n    SELECT balance INTO v_bal FROM accounts WHERE acc_id = p_acc;\n    IF v_bal < p_amt THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Insufficient balance';\n    END IF;\n    UPDATE accounts SET balance = balance - p_amt WHERE acc_id = p_acc;\n    SET p_msg = 'Withdrawn';\nEND //\nDELIMITER ;"
   },
   {
-    "id": 36,
+    "id": 37,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ37: Procedure sp_order_count",
@@ -542,7 +557,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_order_count(IN p_customer INT, OUT p_count INT)\nBEGIN\n    SELECT COUNT(*) INTO p_count FROM orders WHERE customer_id = p_customer;\nEND //\nDELIMITER ;\nCALL sp_order_count(1, @c1);\nCALL sp_order_count(5, @c5);\nSELECT @c1, @c5;"
   },
   {
-    "id": 37,
+    "id": 38,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ38: Procedure sp_category_stats (4 OUT Params)",
@@ -557,7 +572,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_category_stats(IN p_category VARCHAR(20), OUT p_count INT, OUT p_min DECIMAL(10,2), OUT p_max DECIMAL(10,2), OUT p_avg DECIMAL(10,2))\nBEGIN\n    SELECT COUNT(*), MIN(price), MAX(price), ROUND(AVG(price), 2)\n    INTO p_count, p_min, p_max, p_avg\n    FROM products\n    WHERE category = p_category;\nEND //\nDELIMITER ;\nCALL sp_category_stats('Accessories', @cnt, @mn, @mx, @av);\nSELECT @cnt, @mn, @mx, @av;"
   },
   {
-    "id": 38,
+    "id": 39,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ39: Procedure sp_place_order",
@@ -572,7 +587,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE PROCEDURE sp_place_order(IN p_customer INT, IN p_product INT, IN p_qty INT, OUT p_order_id INT)\nBEGIN\n    SELECT COALESCE(MAX(order_id), 1000) + 1 INTO p_order_id FROM orders;\n    INSERT INTO orders VALUES (p_order_id, p_customer, '2026-11-01', 'Pending');\n    INSERT INTO order_items VALUES (p_order_id, p_product, p_qty);\n    UPDATE products SET stock = stock - p_qty WHERE product_id = p_product;\nEND //\nDELIMITER ;\nCALL sp_place_order(5, 2, 10, @new_oid);\nSELECT @new_oid AS new_order_id;\nSELECT stock FROM products WHERE product_id = 2;\nSELECT * FROM orders WHERE order_id = @new_oid;"
   },
   {
-    "id": 39,
+    "id": 40,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ40: Stored Function fn_gst",
@@ -587,7 +602,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE FUNCTION fn_gst(p_price DECIMAL(10,2))\nRETURNS DECIMAL(10,2)\nDETERMINISTIC\nBEGIN\n    RETURN ROUND(p_price * 0.18, 2);\nEND //\nDELIMITER ;\nSELECT product_name, price, fn_gst(price) AS gst FROM products ORDER BY product_id;"
   },
   {
-    "id": 40,
+    "id": 41,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ41: Stored Function fn_salary_band",
@@ -602,7 +617,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE FUNCTION fn_salary_band(p_salary DECIMAL(10,2))\nRETURNS VARCHAR(10)\nDETERMINISTIC\nBEGIN\n    IF p_salary >= 70000 THEN RETURN 'High';\n    ELSEIF p_salary >= 50000 THEN RETURN 'Medium';\n    ELSE RETURN 'Low';\n    END IF;\nEND //\nDELIMITER ;\nSELECT emp_name, salary, fn_salary_band(salary) AS band FROM employees ORDER BY emp_id;"
   },
   {
-    "id": 41,
+    "id": 42,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ42: Stored Function fn_dept_headcount",
@@ -617,7 +632,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE FUNCTION fn_dept_headcount(p_dept INT)\nRETURNS INT\nREADS SQL DATA\nBEGIN\n    DECLARE v_cnt INT;\n    SELECT COUNT(*) INTO v_cnt FROM employees WHERE dept_id = p_dept;\n    RETURN v_cnt;\nEND //\nDELIMITER ;\nSELECT dept_name, fn_dept_headcount(dept_id) AS headcount FROM departments ORDER BY dept_id;"
   },
   {
-    "id": 42,
+    "id": 43,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ43: Trigger trg_products_bi (BEFORE INSERT)",
@@ -632,7 +647,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE TRIGGER trg_products_bi\nBEFORE INSERT ON products\nFOR EACH ROW\nBEGIN\n    SET NEW.product_name = TRIM(NEW.product_name);\n    IF NEW.stock < 0 THEN\n        SET NEW.stock = 0;\n    END IF;\nEND //\nDELIMITER ;\nINSERT INTO products VALUES (7, ' Tablet ', 'Computers', 20000, -5);\nSELECT * FROM products WHERE product_id = 7;"
   },
   {
-    "id": 43,
+    "id": 44,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ44: Trigger trg_emp_au (AFTER UPDATE Audit)",
@@ -647,7 +662,7 @@ export const QUESTIONS = [
     "solution": "DELIMITER //\nCREATE TRIGGER trg_emp_au\nAFTER UPDATE ON employees\nFOR EACH ROW\nBEGIN\n    IF OLD.salary <> NEW.salary THEN\n        INSERT INTO salary_audit (emp_id, old_salary, new_salary)\n        VALUES (NEW.emp_id, OLD.salary, NEW.salary);\n    END IF;\nEND //\nDELIMITER ;\nUPDATE employees SET salary = 47000 WHERE emp_id = 101;\nUPDATE employees SET city = 'Mohali' WHERE emp_id = 102;\nUPDATE employees SET salary = 80000 WHERE emp_id = 103;\nSELECT * FROM salary_audit ORDER BY audit_id;"
   },
   {
-    "id": 44,
+    "id": 45,
     "section": "Set 1 ETE",
     "type": "coding",
     "title": "ETE PQ45: Transactions (COMMIT & ROLLBACK)",
@@ -662,7 +677,7 @@ export const QUESTIONS = [
     "solution": "START TRANSACTION;\nUPDATE accounts SET balance = balance - 500 WHERE acc_id = 1;\nUPDATE accounts SET balance = balance + 500 WHERE acc_id = 3;\nCOMMIT;\n\nSTART TRANSACTION;\nUPDATE accounts SET balance = balance - 9999 WHERE acc_id = 2;\nROLLBACK;"
   },
   {
-    "id": 45,
+    "id": 46,
     "section": "Set 1 ETE",
     "type": "mcq",
     "title": "Practice MCQ 1: TRUNCATE vs DELETE vs DROP",
@@ -679,7 +694,7 @@ export const QUESTIONS = [
     "explanation": "TRUNCATE TABLE removes all rows, resets the AUTO_INCREMENT counter back to 1, and preserves the table schema."
   },
   {
-    "id": 46,
+    "id": 47,
     "section": "Set 1 ETE",
     "type": "mcq",
     "title": "Practice MCQ 2: Upsert on Duplicate Key",
@@ -696,7 +711,7 @@ export const QUESTIONS = [
     "explanation": "INSERT INTO ... ON DUPLICATE KEY UPDATE ... updates the conflicting row when a PRIMARY KEY or UNIQUE constraint collision occurs."
   },
   {
-    "id": 47,
+    "id": 48,
     "section": "Set 1 ETE",
     "type": "mcq",
     "title": "Practice MCQ 3: Top-N Query in MySQL",
@@ -713,7 +728,7 @@ export const QUESTIONS = [
     "explanation": "MySQL uses ORDER BY ... DESC LIMIT N (whereas TOP is SQL Server and ROWNUM is Oracle)."
   },
   {
-    "id": 48,
+    "id": 49,
     "section": "Set 1 ETE",
     "type": "mcq",
     "title": "Practice MCQ 4: COUNT(*) vs COUNT(col)",
@@ -730,7 +745,7 @@ export const QUESTIONS = [
     "explanation": "COUNT(*) counts all rows (5), whereas COUNT(commission) ignores NULLs and counts only the 3 non-NULL values."
   },
   {
-    "id": 49,
+    "id": 50,
     "section": "Set 1 ETE",
     "type": "mcq",
     "title": "Practice MCQ 5: Simulating FULL OUTER JOIN",
@@ -747,7 +762,7 @@ export const QUESTIONS = [
     "explanation": "Combining a LEFT JOIN and a RIGHT JOIN with UNION returns all matched and unmatched rows from both tables."
   },
   {
-    "id": 50,
+    "id": 51,
     "section": "Set 1 ETE",
     "type": "mcq",
     "title": "Practice MCQ 6: EXISTS Operator",
@@ -764,7 +779,7 @@ export const QUESTIONS = [
     "explanation": "EXISTS evaluates to TRUE as soon as the subquery produces one or more rows."
   },
   {
-    "id": 51,
+    "id": 52,
     "section": "Set 1 ETE",
     "type": "mcq",
     "title": "Practice MCQ 7: GRANT Read Access",
@@ -781,7 +796,7 @@ export const QUESTIONS = [
     "explanation": "In MySQL DCL, read access across all tables in a database is granted with GRANT SELECT ON db.* TO 'user'@'host';"
   },
   {
-    "id": 52,
+    "id": 53,
     "section": "Set 1 ETE",
     "type": "mcq",
     "title": "Practice MCQ 8: View WITH CHECK OPTION",
@@ -798,7 +813,7 @@ export const QUESTIONS = [
     "explanation": "WITH CHECK OPTION enforces the view's WHERE condition on any INSERT or UPDATE performed through that view."
   },
   {
-    "id": 53,
+    "id": 54,
     "section": "Set 1 ETE",
     "type": "mcq",
     "title": "Practice MCQ 9: Partial Dependency Violation",
@@ -815,7 +830,7 @@ export const QUESTIONS = [
     "explanation": "A non-key attribute depending on only part of a composite primary key is a partial dependency, which violates 2NF."
   },
   {
-    "id": 54,
+    "id": 55,
     "section": "Set 1 ETE",
     "type": "mcq",
     "title": "Practice MCQ 10: DELIMITER $$ Purpose",

@@ -68,7 +68,7 @@ export default function App() {
           if (data.mail_sent) {
             setLoginInfo(`A 4-digit code was sent to ${cleanEmail}.`);
           } else if (data.demo_code) {
-            setLoginInfo(`Email SMTP not configured yet — use code: ${data.demo_code}`);
+            setLoginInfo(`Code: ${data.demo_code}`);
           }
         }
       } catch {
