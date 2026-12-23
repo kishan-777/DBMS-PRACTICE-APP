@@ -523,25 +523,29 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     }
   }
 
-  function handleReset() {
-    if (code !== currentQ.starter_code) {
-      resetUndoRef.current = { qid: currentQ.id, prevCode: code };
+  function replaceEditorCode(newText) {
+    if (code !== newText) {
+      resetUndoRef.current = { qid: currentQ.id, prevCode: code, expectedNew: newText };
     }
-    localStorage.removeItem(userStorageKey(ukey, `code_${currentQ.id}`));
     const ta = editorRef.current;
     if (ta) {
       ta.focus();
       ta.select();
       try {
-        if (!document.execCommand('insertText', false, currentQ.starter_code)) {
-          setCode(currentQ.starter_code);
+        if (!document.execCommand('insertText', false, newText)) {
+          setCode(newText);
         }
       } catch {
-        setCode(currentQ.starter_code);
+        setCode(newText);
       }
     } else {
-      setCode(currentQ.starter_code);
+      setCode(newText);
     }
+  }
+
+  function handleReset() {
+    localStorage.removeItem(userStorageKey(ukey, `code_${currentQ.id}`));
+    replaceEditorCode(currentQ.starter_code || '');
   }
 
   function markSolvedAndClose(goToNext) {
@@ -645,7 +649,11 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
 
   function handleKeyDown(e) {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
-      if (resetUndoRef.current && resetUndoRef.current.qid === currentQ.id && code === currentQ.starter_code) {
+      if (
+        resetUndoRef.current &&
+        resetUndoRef.current.qid === currentQ.id &&
+        code === resetUndoRef.current.expectedNew
+      ) {
         e.preventDefault();
         const restored = resetUndoRef.current.prevCode;
         resetUndoRef.current = null;
@@ -1043,7 +1051,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
           <div className="box">
             <div className="box-head" onClick={() => setShowSolution(!showSolution)}>
               <span>Reference Solution</span>
-              <button className="btn-sm" onClick={(e) => { e.stopPropagation(); setCode(currentQ.solution); setMobilePane('editor'); }}>
+              <button className="btn-sm" onClick={(e) => { e.stopPropagation(); replaceEditorCode(currentQ.solution); setMobilePane('editor'); }}>
                 Load into Editor
               </button>
             </div>
