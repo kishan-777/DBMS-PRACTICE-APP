@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { QUESTIONS } from './data/questions';
+import { QUESTIONS, SECTIONS } from './data/questions';
 import { parseQuestionTables } from './utils/schemaParser';
 
 const ACTIVE_USER_KEY = 'dbms_v1_active_user';
@@ -203,7 +203,10 @@ export default function App() {
 
 function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   const ukey = user.email;
+  const [activeSection, setActiveSection] = useState(SECTIONS[0] || 'Set 1 ETE');
   const [activeCategory, setActiveCategory] = useState('All');
+  const [mcqChoice, setMcqChoice] = useState(null);
+  const [mcqResult, setMcqResult] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState('question');
   const [questionWidth, setQuestionWidth] = useState(44); // % width on desktop
@@ -342,18 +345,23 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     window.addEventListener('touchend', onUp);
   }
 
+  const sectionQuestions = useMemo(
+    () => QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === activeSection),
+    [activeSection]
+  );
+
   const categories = useMemo(() => {
-    const cats = ['All', ...new Set(QUESTIONS.map((q) => q.category))];
+    const cats = ['All', ...new Set(sectionQuestions.map((q) => q.category))];
     return cats.map((c) => ({
       name: c,
-      count: c === 'All' ? QUESTIONS.length : QUESTIONS.filter((q) => q.category === c).length,
+      count: c === 'All' ? sectionQuestions.length : sectionQuestions.filter((q) => q.category === c).length,
     }));
-  }, []);
+  }, [sectionQuestions]);
 
   const filteredQuestions = useMemo(() => {
-    if (activeCategory === 'All') return QUESTIONS;
-    return QUESTIONS.filter((q) => q.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === 'All') return sectionQuestions;
+    return sectionQuestions.filter((q) => q.category === activeCategory);
+  }, [activeCategory, sectionQuestions]);
 
   useEffect(() => {
     localStorage.setItem(userStorageKey(ukey, `code_${currentId}`), code);
@@ -483,15 +491,35 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   }
 
   function selectQuestion(id) {
-    localStorage.setItem(userStorageKey(ukey, `code_${currentQ.id}`), code);
+    if (currentQ.type !== 'mcq') {
+      localStorage.setItem(userStorageKey(ukey, `code_${currentQ.id}`), code);
+    }
     const next = QUESTIONS.find((q) => q.id === id);
     setCurrentId(id);
     const saved = localStorage.getItem(userStorageKey(ukey, `code_${id}`));
-    setCode(saved !== null ? saved : next.starter_code);
+    setCode(saved !== null ? saved : (next.starter_code || ''));
+    setMcqChoice(null);
+    setMcqResult(null);
     setShowHint(false);
     setShowSolution(false);
     setCases([]);
     setSidebarOpen(false);
+  }
+
+  function checkMcq(markSolvedOnPass = false) {
+    if (mcqChoice === null) return;
+    const isCorrect = mcqChoice === currentQ.answer;
+    setMcqResult({ correct: isCorrect, selected: mcqChoice });
+    if (isCorrect) {
+      const nextSolved = new Set(solved);
+      nextSolved.add(currentQ.id);
+      setSolved(nextSolved);
+      localStorage.setItem(userStorageKey(ukey, 'solved'), JSON.stringify([...nextSolved]));
+      pushProgressToCloud(nextSolved, currentQ.id);
+      if (markSolvedOnPass && currentIdx < QUESTIONS.length - 1) {
+        setTimeout(() => selectQuestion(QUESTIONS[currentIdx + 1].id), 650);
+      }
+    }
   }
 
   function handleReset() {
@@ -726,6 +754,26 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
           >
             <span className="menu-icon">&#9776;</span> <span className="hide-sm">Questions</span>
           </button>
+          <div className="section-select-wrap">
+            <label htmlFor="sectionSelect" className="section-label hide-sm">Sections:</label>
+            <select
+              id="sectionSelect"
+              className="section-select"
+              value={activeSection}
+              onChange={(e) => {
+                const sec = e.target.value;
+                setActiveSection(sec);
+                setActiveCategory('All');
+                setSidebarOpen(true);
+                const firstInSec = QUESTIONS.find((q) => (q.section || 'Set 1 ETE') === sec);
+                if (firstInSec) selectQuestion(firstInSec.id);
+              }}
+            >
+              {SECTIONS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
           <img src="/queryquest-hero.jpg" alt="QueryQuest" className="brand-logo" />
           <span className="brand-wordmark">Query<span className="brand-blue">Quest</span></span>
           <span className="tag hide-sm">MySQL 8.0</span>
@@ -803,8 +851,26 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         {sidebarOpen && <div className="drawer-backdrop" onClick={() => setSidebarOpen(false)} />}
         <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
           <div className="sidebar-head">
-            <span>All Questions ({QUESTIONS.length})</span>
+            <span>{activeSection} ({sectionQuestions.length})</span>
             <button className="sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="Close">&times;</button>
+          </div>
+          <div className="sidebar-section-row">
+            <span className="sidebar-sec-lbl">Section</span>
+            <select
+              className="section-select section-select-full"
+              value={activeSection}
+              onChange={(e) => {
+                const sec = e.target.value;
+                setActiveSection(sec);
+                setActiveCategory('All');
+                const firstInSec = QUESTIONS.find((q) => (q.section || 'Set 1 ETE') === sec);
+                if (firstInSec) selectQuestion(firstInSec.id);
+              }}
+            >
+              {SECTIONS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
           </div>
           <div className="filters">
             {categories.map((c) => (
@@ -859,11 +925,13 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
 
           <div className="statement" dangerouslySetInnerHTML={{ __html: currentQ.statement }} />
 
-          <div className="box">
-            <div className="box-head" onClick={() => setShowSchema(!showSchema)}>
-              <span>Table Schema &amp; Sample Data</span>
-              <span className="muted">{showSchema ? 'Hide' : 'Show'}</span>
-            </div>
+          {currentQ.type !== 'mcq' && (
+            <>
+              <div className="box">
+                <div className="box-head" onClick={() => setShowSchema(!showSchema)}>
+                  <span>Table Schema &amp; Sample Data</span>
+                  <span className="muted">{showSchema ? 'Hide' : 'Show'}</span>
+                </div>
             {showSchema && (
               <div className="schema-content">
                 {parsedTables.length > 0 ? (
@@ -949,6 +1017,8 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             </div>
             {showSolution && <pre>{currentQ.solution}</pre>}
           </div>
+            </>
+          )}
 
           <div className="q-nav-footer">
             <button
@@ -977,7 +1047,74 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         />
 
         <section className={`workspace ${mobilePane === 'editor' ? 'mobile-active' : ''}`} ref={workspaceRef}>
-          <div className="editor-toolbar">
+          {currentQ.type === 'mcq' ? (
+            <div className="mcq-panel">
+              <div className="mcq-head">
+                <div>
+                  <span className="engine-tag">Multiple Choice</span>
+                  <h3 className="mcq-prompt">Choose any one</h3>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-reset"
+                  onClick={() => { setMcqChoice(null); setMcqResult(null); }}
+                >
+                  Clear Selection
+                </button>
+              </div>
+              <div className="mcq-options">
+                {(currentQ.options || []).map((opt, idx) => {
+                  const isSel = mcqChoice === idx;
+                  const stateCls = mcqResult
+                    ? idx === currentQ.answer
+                      ? 'mcq-correct'
+                      : isSel
+                      ? 'mcq-wrong'
+                      : ''
+                    : isSel
+                    ? 'mcq-selected'
+                    : '';
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={`mcq-option ${stateCls}`}
+                      onClick={() => { setMcqChoice(idx); setMcqResult(null); }}
+                    >
+                      <span className="mcq-radio">{String.fromCharCode(65 + idx)}</span>
+                      <span className="mcq-opt-text">{opt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mcq-actions">
+                <button
+                  type="button"
+                  className="btn btn-check"
+                  disabled={mcqChoice === null}
+                  onClick={() => checkMcq(false)}
+                >
+                  &#10004; Check Answer
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-submit"
+                  disabled={mcqChoice === null}
+                  onClick={() => checkMcq(true)}
+                >
+                  Submit &amp; Next
+                </button>
+              </div>
+              {mcqResult && (
+                <div className={`case-card ${mcqResult.correct ? 'case-pass' : 'case-fail'}`} style={{ marginTop: 14 }}>
+                  <strong>{mcqResult.correct ? '✓ Correct Answer!' : '✗ Incorrect Answer'}</strong>
+                  <div style={{ marginTop: 6 }}>{currentQ.explanation}</div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="editor-toolbar">
             <div className="left">
               <span className="engine-tag">MySQL 8.0</span>
               <span className="hide-sm"><code>Ctrl+Enter</code> Run &bull; <code>Ctrl+Shift+Enter</code> Check</span>
@@ -1054,6 +1191,8 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               </div>
             )}
           </div>
+            </>
+          )}
         </section>
       </div>
 
