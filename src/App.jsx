@@ -235,7 +235,8 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     return saved !== null ? saved : q.starter_code;
   });
 
-  const [showSchema, setShowSchema] = useState(true);
+  const [showSchema, setShowSchema] = useState(false);
+  const [showSetupSql, setShowSetupSql] = useState(true);
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [liveSchemaHtml, setLiveSchemaHtml] = useState('');
@@ -1133,6 +1134,16 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             </div>
           </div>
 
+          {currentQ.setup_sql && currentQ.setup_sql.trim() && (
+            <div className="setup-sql-box">
+              <div className="setup-sql-head" onClick={() => setShowSetupSql((v) => !v)}>
+                <span>Pre-loaded Table Setup SQL (Read-Only)</span>
+                <span className="muted">{showSetupSql ? 'Hide' : 'Show'}</span>
+              </div>
+              {showSetupSql && <pre className="setup-sql-pre">{currentQ.setup_sql.trim()}</pre>}
+            </div>
+          )}
+
           <textarea
             ref={editorRef}
             id="sqlEditor"
@@ -1140,7 +1151,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Write your MySQL query, procedure, function, view, or trigger here..."
+            placeholder="Write your MySQL query here..."
           />
 
           <div
