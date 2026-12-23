@@ -47,7 +47,7 @@ export default async function handler(req, res) {
 
   const normU = normalizeHtmlTables(uRes.stdout);
   const normR = normalizeHtmlTables(rRes.stdout);
-  const passed = (normU === normR || (verify.trim() !== '' && normU.endsWith(normR))) && normR !== '';
+  const passed = normU === normR && normR !== '';
   const detail = passed ? 'Output matches expected result 100%!' : 'Output does not match expected result. Check Expected vs Your Output.';
   return res.status(200).json({
     ok: true,
