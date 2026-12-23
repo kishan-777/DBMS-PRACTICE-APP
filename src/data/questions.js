@@ -327,9 +327,9 @@ export const QUESTIONS = [
     "schema_display": "Table: employees(emp_id, emp_name, dept_id, salary, hire_date, city)",
     "setup_sql": "DROP VIEW IF EXISTS v_delhi_staff;\nDROP TABLE IF EXISTS employees;\nDROP TABLE IF EXISTS departments;\nCREATE TABLE departments (\n    dept_id INT PRIMARY KEY,\n    dept_name VARCHAR(30) NOT NULL,\n    location VARCHAR(20) NOT NULL\n);\nINSERT INTO departments VALUES\n(10, 'Sales', 'Delhi'),\n(20, 'IT', 'Mohali'),\n(30, 'HR', 'Pune'),\n(40, 'Finance', 'Delhi'),\n(50, 'Legal', 'Mohali');\nCREATE TABLE employees (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(40) NOT NULL,\n    dept_id INT NULL,\n    salary DECIMAL(10,2) NOT NULL,\n    hire_date DATE NOT NULL,\n    city VARCHAR(20) NOT NULL,\n    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)\n);\nINSERT INTO employees VALUES\n(101, 'Aman', 10, 45000, '2021-03-15', 'Mohali'),\n(102, 'Riya', 10, 52000, '2020-07-01', 'Delhi'),\n(103, 'Karan', 20, 75000, '2019-01-10', 'Mohali'),\n(104, 'Neha', 20, 68000, '2022-05-20', 'Pune'),\n(105, 'Vikas', 20, 82000, '2018-11-05', 'Delhi'),\n(106, 'Simran', 30, 39000, '2023-02-14', 'Pune'),\n(107, 'Arjun', 30, 41000, '2021-09-09', 'Mohali'),\n(108, 'Pooja', 40, 58000, '2020-12-12', 'Delhi'),\n(109, 'Rohit', 40, 61000, '2019-06-30', 'Mohali'),\n(110, 'Isha', NULL, 48000, '2023-08-01', 'Pune');",
     "starter_code": "",
-    "verify_sql": "",
-    "hint": "CREATE VIEW v_delhi_staff AS SELECT emp_id, emp_name, dept_id FROM employees WHERE city = 'Delhi'; SELECT * FROM v_delhi_staff ORDER BY emp_id;",
-    "solution": "CREATE VIEW v_delhi_staff AS\nSELECT emp_id, emp_name, dept_id\nFROM employees\nWHERE city = 'Delhi';\n\nSELECT * FROM v_delhi_staff ORDER BY emp_id;"
+    "verify_sql": "SELECT * FROM v_delhi_staff ORDER BY emp_id;",
+    "hint": "CREATE VIEW v_delhi_staff AS SELECT emp_id, emp_name, dept_id FROM employees WHERE city = 'Delhi';",
+    "solution": "CREATE VIEW v_delhi_staff AS\nSELECT emp_id, emp_name, dept_id\nFROM employees\nWHERE city = 'Delhi';"
   },
   {
     "id": 23,
@@ -342,9 +342,9 @@ export const QUESTIONS = [
     "schema_display": "Tables: departments, employees",
     "setup_sql": "DROP VIEW IF EXISTS v_dept_payroll;\nDROP TABLE IF EXISTS employees;\nDROP TABLE IF EXISTS departments;\nCREATE TABLE departments (\n    dept_id INT PRIMARY KEY,\n    dept_name VARCHAR(30) NOT NULL,\n    location VARCHAR(20) NOT NULL\n);\nINSERT INTO departments VALUES\n(10, 'Sales', 'Delhi'),\n(20, 'IT', 'Mohali'),\n(30, 'HR', 'Pune'),\n(40, 'Finance', 'Delhi'),\n(50, 'Legal', 'Mohali');\nCREATE TABLE employees (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(40) NOT NULL,\n    dept_id INT NULL,\n    salary DECIMAL(10,2) NOT NULL,\n    hire_date DATE NOT NULL,\n    city VARCHAR(20) NOT NULL,\n    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)\n);\nINSERT INTO employees VALUES\n(101, 'Aman', 10, 45000, '2021-03-15', 'Mohali'),\n(102, 'Riya', 10, 52000, '2020-07-01', 'Delhi'),\n(103, 'Karan', 20, 75000, '2019-01-10', 'Mohali'),\n(104, 'Neha', 20, 68000, '2022-05-20', 'Pune'),\n(105, 'Vikas', 20, 82000, '2018-11-05', 'Delhi'),\n(106, 'Simran', 30, 39000, '2023-02-14', 'Pune'),\n(107, 'Arjun', 30, 41000, '2021-09-09', 'Mohali'),\n(108, 'Pooja', 40, 58000, '2020-12-12', 'Delhi'),\n(109, 'Rohit', 40, 61000, '2019-06-30', 'Mohali'),\n(110, 'Isha', NULL, 48000, '2023-08-01', 'Pune');",
     "starter_code": "",
-    "verify_sql": "",
-    "hint": "JOIN departments d and employees e, GROUP BY d.dept_id, d.dept_name inside CREATE VIEW, then SELECT * FROM v_dept_payroll WHERE total_salary > 100000 ORDER BY total_salary DESC;",
-    "solution": "CREATE VIEW v_dept_payroll AS\nSELECT d.dept_name, COUNT(e.emp_id) AS emp_count, SUM(e.salary) AS total_salary\nFROM departments d\nJOIN employees e ON d.dept_id = e.dept_id\nGROUP BY d.dept_id, d.dept_name;\n\nSELECT * FROM v_dept_payroll\nWHERE total_salary > 100000\nORDER BY total_salary DESC;"
+    "verify_sql": "SELECT * FROM v_dept_payroll WHERE total_salary > 100000 ORDER BY total_salary DESC;",
+    "hint": "JOIN departments d and employees e, GROUP BY d.dept_id, d.dept_name inside CREATE VIEW v_dept_payroll.",
+    "solution": "CREATE VIEW v_dept_payroll AS\nSELECT d.dept_name, COUNT(e.emp_id) AS emp_count, SUM(e.salary) AS total_salary\nFROM departments d\nJOIN employees e ON d.dept_id = e.dept_id\nGROUP BY d.dept_id, d.dept_name;"
   },
   {
     "id": 24,
@@ -357,9 +357,9 @@ export const QUESTIONS = [
     "schema_display": "Table: employees(emp_id, emp_name, dept_id, salary, hire_date, city)",
     "setup_sql": "DROP VIEW IF EXISTS v_sales_staff;\nDROP TABLE IF EXISTS employees;\nDROP TABLE IF EXISTS departments;\nCREATE TABLE departments (\n    dept_id INT PRIMARY KEY,\n    dept_name VARCHAR(30) NOT NULL,\n    location VARCHAR(20) NOT NULL\n);\nINSERT INTO departments VALUES\n(10, 'Sales', 'Delhi'),\n(20, 'IT', 'Mohali'),\n(30, 'HR', 'Pune'),\n(40, 'Finance', 'Delhi'),\n(50, 'Legal', 'Mohali');\nCREATE TABLE employees (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(40) NOT NULL,\n    dept_id INT NULL,\n    salary DECIMAL(10,2) NOT NULL,\n    hire_date DATE NOT NULL,\n    city VARCHAR(20) NOT NULL,\n    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)\n);\nINSERT INTO employees VALUES\n(101, 'Aman', 10, 45000, '2021-03-15', 'Mohali'),\n(102, 'Riya', 10, 52000, '2020-07-01', 'Delhi'),\n(103, 'Karan', 20, 75000, '2019-01-10', 'Mohali'),\n(104, 'Neha', 20, 68000, '2022-05-20', 'Pune'),\n(105, 'Vikas', 20, 82000, '2018-11-05', 'Delhi'),\n(106, 'Simran', 30, 39000, '2023-02-14', 'Pune'),\n(107, 'Arjun', 30, 41000, '2021-09-09', 'Mohali'),\n(108, 'Pooja', 40, 58000, '2020-12-12', 'Delhi'),\n(109, 'Rohit', 40, 61000, '2019-06-30', 'Mohali'),\n(110, 'Isha', NULL, 48000, '2023-08-01', 'Pune');",
     "starter_code": "",
-    "verify_sql": "",
-    "hint": "UPDATE v_sales_staff SET salary = salary + 2000 WHERE emp_id = 102; then SELECT emp_id, salary FROM employees WHERE dept_id = 10 ORDER BY emp_id;",
-    "solution": "CREATE VIEW v_sales_staff AS\nSELECT emp_id, emp_name, salary, dept_id\nFROM employees\nWHERE dept_id = 10\nWITH CHECK OPTION;\n\nUPDATE v_sales_staff SET salary = salary + 2000 WHERE emp_id = 102;\n\nSELECT emp_id, salary FROM employees WHERE dept_id = 10 ORDER BY emp_id;"
+    "verify_sql": "SELECT emp_id, salary FROM employees WHERE dept_id = 10 ORDER BY emp_id;",
+    "hint": "CREATE VIEW v_sales_staff ... WITH CHECK OPTION; UPDATE v_sales_staff SET salary = salary + 2000 WHERE emp_id = 102;",
+    "solution": "CREATE VIEW v_sales_staff AS\nSELECT emp_id, emp_name, salary, dept_id\nFROM employees\nWHERE dept_id = 10\nWITH CHECK OPTION;\n\nUPDATE v_sales_staff SET salary = salary + 2000 WHERE emp_id = 102;"
   },
   {
     "id": 25,
@@ -417,9 +417,9 @@ export const QUESTIONS = [
     "schema_display": "Tables: employees, customers, products",
     "setup_sql": "DROP PROCEDURE IF EXISTS sp_company_summary;\nDROP TABLE IF EXISTS employees;\nDROP TABLE IF EXISTS departments;\nCREATE TABLE departments (\n    dept_id INT PRIMARY KEY,\n    dept_name VARCHAR(30) NOT NULL,\n    location VARCHAR(20) NOT NULL\n);\nINSERT INTO departments VALUES\n(10, 'Sales', 'Delhi'),\n(20, 'IT', 'Mohali'),\n(30, 'HR', 'Pune'),\n(40, 'Finance', 'Delhi'),\n(50, 'Legal', 'Mohali');\nCREATE TABLE employees (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(40) NOT NULL,\n    dept_id INT NULL,\n    salary DECIMAL(10,2) NOT NULL,\n    hire_date DATE NOT NULL,\n    city VARCHAR(20) NOT NULL,\n    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)\n);\nINSERT INTO employees VALUES\n(101, 'Aman', 10, 45000, '2021-03-15', 'Mohali'),\n(102, 'Riya', 10, 52000, '2020-07-01', 'Delhi'),\n(103, 'Karan', 20, 75000, '2019-01-10', 'Mohali'),\n(104, 'Neha', 20, 68000, '2022-05-20', 'Pune'),\n(105, 'Vikas', 20, 82000, '2018-11-05', 'Delhi'),\n(106, 'Simran', 30, 39000, '2023-02-14', 'Pune'),\n(107, 'Arjun', 30, 41000, '2021-09-09', 'Mohali'),\n(108, 'Pooja', 40, 58000, '2020-12-12', 'Delhi'),\n(109, 'Rohit', 40, 61000, '2019-06-30', 'Mohali'),\n(110, 'Isha', NULL, 48000, '2023-08-01', 'Pune');\nDROP TABLE IF EXISTS customers;\nCREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    customer_name VARCHAR(40) NOT NULL,\n    city VARCHAR(20) NOT NULL\n);\nINSERT INTO customers VALUES\n(1, 'Aman Traders', 'Mohali'),\n(2, 'Bhatia Stores', 'Delhi'),\n(3, 'Kapoor and Co', 'Pune'),\n(4, 'Dhillon Mart', 'Mohali'),\n(5, 'Singla Sons', 'Delhi');\nDROP TABLE IF EXISTS products;\nCREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(30) NOT NULL,\n    category VARCHAR(20) NOT NULL,\n    price DECIMAL(10,2) NOT NULL,\n    stock INT NOT NULL\n);\nINSERT INTO products VALUES\n(1, 'Keyboard', 'Accessories', 1200, 50),\n(2, 'Mouse', 'Accessories', 600, 80),\n(3, 'Monitor', 'Display', 9500, 10),\n(4, 'Webcam', 'Accessories', 3000, 5),\n(5, 'Pen Drive', 'Storage', 450, 100),\n(6, 'Laptop', 'Computers', 55000, 7);",
     "starter_code": "",
-    "verify_sql": "",
-    "hint": "SELECT (SELECT COUNT(*) FROM employees) AS employees_cnt, (SELECT COUNT(*) FROM customers) AS customers_cnt, (SELECT COUNT(*) FROM products) AS products_cnt; then CALL sp_company_summary();",
-    "solution": "DELIMITER //\nCREATE PROCEDURE sp_company_summary()\nBEGIN\n    SELECT (SELECT COUNT(*) FROM employees) AS employees_cnt,\n           (SELECT COUNT(*) FROM customers) AS customers_cnt,\n           (SELECT COUNT(*) FROM products) AS products_cnt;\nEND //\nDELIMITER ;\nCALL sp_company_summary();"
+    "verify_sql": "CALL sp_company_summary();",
+    "hint": "SELECT (SELECT COUNT(*) FROM employees) AS employees_cnt, (SELECT COUNT(*) FROM customers) AS customers_cnt, (SELECT COUNT(*) FROM products) AS products_cnt;",
+    "solution": "DELIMITER //\nCREATE PROCEDURE sp_company_summary()\nBEGIN\n    SELECT (SELECT COUNT(*) FROM employees) AS employees_cnt,\n           (SELECT COUNT(*) FROM customers) AS customers_cnt,\n           (SELECT COUNT(*) FROM products) AS products_cnt;\nEND //\nDELIMITER ;"
   },
   {
     "id": 29,
@@ -447,9 +447,9 @@ export const QUESTIONS = [
     "schema_display": "No table required.",
     "setup_sql": "DROP PROCEDURE IF EXISTS sp_scope_demo;",
     "starter_code": "",
-    "verify_sql": "",
-    "hint": "CALL sp_scope_demo(); SELECT @inner_x, @outer_x;",
-    "solution": "DELIMITER //\nCREATE PROCEDURE sp_scope_demo()\nBEGIN\n    DECLARE x INT DEFAULT 10;\n    BEGIN\n        DECLARE x INT DEFAULT 20;\n        SET @inner_x = x;\n    END;\n    SET @outer_x = x;\nEND //\nDELIMITER ;\nCALL sp_scope_demo();\nSELECT @inner_x, @outer_x;"
+    "verify_sql": "CALL sp_scope_demo();\nSELECT @inner_x, @outer_x;",
+    "hint": "Inner block DECLARE x INT DEFAULT 20; shadows outer x INT DEFAULT 10; inside the inner block only.",
+    "solution": "DELIMITER //\nCREATE PROCEDURE sp_scope_demo()\nBEGIN\n    DECLARE x INT DEFAULT 10;\n    BEGIN\n        DECLARE x INT DEFAULT 20;\n        SET @inner_x = x;\n    END;\n    SET @outer_x = x;\nEND //\nDELIMITER ;"
   },
   {
     "id": 31,
@@ -492,9 +492,9 @@ export const QUESTIONS = [
     "schema_display": "Table: numbers(n, square)",
     "setup_sql": "DROP PROCEDURE IF EXISTS sp_fill_squares;\nDROP TABLE IF EXISTS numbers;\nCREATE TABLE numbers (n INT PRIMARY KEY, square INT);",
     "starter_code": "",
-    "verify_sql": "SELECT * FROM numbers ORDER BY n;",
+    "verify_sql": "CALL sp_fill_squares(5);\nSELECT * FROM numbers ORDER BY n;",
     "hint": "DELETE FROM numbers; SET i = 1; WHILE i <= p_n DO INSERT INTO numbers VALUES (i, i * i); SET i = i + 1; END WHILE;",
-    "solution": "DELIMITER //\nCREATE PROCEDURE sp_fill_squares(IN p_n INT)\nBEGIN\n    DECLARE i INT DEFAULT 1;\n    DELETE FROM numbers;\n    WHILE i <= p_n DO\n        INSERT INTO numbers VALUES (i, i * i);\n        SET i = i + 1;\n    END WHILE;\nEND //\nDELIMITER ;\nCALL sp_fill_squares(5);"
+    "solution": "DELIMITER //\nCREATE PROCEDURE sp_fill_squares(IN p_n INT)\nBEGIN\n    DECLARE i INT DEFAULT 1;\n    DELETE FROM numbers;\n    WHILE i <= p_n DO\n        INSERT INTO numbers VALUES (i, i * i);\n        SET i = i + 1;\n    END WHILE;\nEND //\nDELIMITER ;"
   },
   {
     "id": 34,
@@ -552,9 +552,9 @@ export const QUESTIONS = [
     "schema_display": "Table: orders(order_id, customer_id, order_date, status)",
     "setup_sql": "DROP PROCEDURE IF EXISTS sp_order_count;\nDROP TABLE IF EXISTS orders;\nDROP TABLE IF EXISTS customers;\nCREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    customer_name VARCHAR(40) NOT NULL,\n    city VARCHAR(20) NOT NULL\n);\nINSERT INTO customers VALUES\n(1, 'Aman Traders', 'Mohali'),\n(2, 'Bhatia Stores', 'Delhi'),\n(3, 'Kapoor and Co', 'Pune'),\n(4, 'Dhillon Mart', 'Mohali'),\n(5, 'Singla Sons', 'Delhi');\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT NOT NULL,\n    order_date DATE NOT NULL,\n    status VARCHAR(12) NOT NULL,\n    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)\n);\nINSERT INTO orders VALUES\n(1001, 1, '2026-10-01', 'Delivered'),\n(1002, 2, '2026-10-03', 'Delivered'),\n(1003, 1, '2026-10-05', 'Cancelled'),\n(1004, 3, '2026-10-09', 'Delivered'),\n(1005, 4, '2026-10-12', 'Pending'),\n(1006, 2, '2026-10-15', 'Delivered');",
     "starter_code": "",
-    "verify_sql": "",
-    "hint": "SELECT COUNT(*) INTO p_count FROM orders WHERE customer_id = p_customer; then CALL sp_order_count(1, @c1); CALL sp_order_count(5, @c5); SELECT @c1, @c5;",
-    "solution": "DELIMITER //\nCREATE PROCEDURE sp_order_count(IN p_customer INT, OUT p_count INT)\nBEGIN\n    SELECT COUNT(*) INTO p_count FROM orders WHERE customer_id = p_customer;\nEND //\nDELIMITER ;\nCALL sp_order_count(1, @c1);\nCALL sp_order_count(5, @c5);\nSELECT @c1, @c5;"
+    "verify_sql": "CALL sp_order_count(1, @c1);\nCALL sp_order_count(5, @c5);\nSELECT @c1, @c5;",
+    "hint": "SELECT COUNT(*) INTO p_count FROM orders WHERE customer_id = p_customer;",
+    "solution": "DELIMITER //\nCREATE PROCEDURE sp_order_count(IN p_customer INT, OUT p_count INT)\nBEGIN\n    SELECT COUNT(*) INTO p_count FROM orders WHERE customer_id = p_customer;\nEND //\nDELIMITER ;"
   },
   {
     "id": 38,
@@ -567,9 +567,9 @@ export const QUESTIONS = [
     "schema_display": "Table: products(product_id, product_name, category, price, stock)",
     "setup_sql": "DROP PROCEDURE IF EXISTS sp_category_stats;\nDROP TABLE IF EXISTS products;\nCREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(30) NOT NULL,\n    category VARCHAR(20) NOT NULL,\n    price DECIMAL(10,2) NOT NULL,\n    stock INT NOT NULL\n);\nINSERT INTO products VALUES\n(1, 'Keyboard', 'Accessories', 1200, 50),\n(2, 'Mouse', 'Accessories', 600, 80),\n(3, 'Monitor', 'Display', 9500, 10),\n(4, 'Webcam', 'Accessories', 3000, 5),\n(5, 'Pen Drive', 'Storage', 450, 100),\n(6, 'Laptop', 'Computers', 55000, 7);",
     "starter_code": "",
-    "verify_sql": "",
+    "verify_sql": "CALL sp_category_stats('Accessories', @cnt, @mn, @mx, @av);\nSELECT @cnt, @mn, @mx, @av;",
     "hint": "SELECT COUNT(*), MIN(price), MAX(price), ROUND(AVG(price), 2) INTO p_count, p_min, p_max, p_avg FROM products WHERE category = p_category;",
-    "solution": "DELIMITER //\nCREATE PROCEDURE sp_category_stats(IN p_category VARCHAR(20), OUT p_count INT, OUT p_min DECIMAL(10,2), OUT p_max DECIMAL(10,2), OUT p_avg DECIMAL(10,2))\nBEGIN\n    SELECT COUNT(*), MIN(price), MAX(price), ROUND(AVG(price), 2)\n    INTO p_count, p_min, p_max, p_avg\n    FROM products\n    WHERE category = p_category;\nEND //\nDELIMITER ;\nCALL sp_category_stats('Accessories', @cnt, @mn, @mx, @av);\nSELECT @cnt, @mn, @mx, @av;"
+    "solution": "DELIMITER //\nCREATE PROCEDURE sp_category_stats(IN p_category VARCHAR(20), OUT p_count INT, OUT p_min DECIMAL(10,2), OUT p_max DECIMAL(10,2), OUT p_avg DECIMAL(10,2))\nBEGIN\n    SELECT COUNT(*), MIN(price), MAX(price), ROUND(AVG(price), 2)\n    INTO p_count, p_min, p_max, p_avg\n    FROM products\n    WHERE category = p_category;\nEND //\nDELIMITER ;"
   },
   {
     "id": 39,
@@ -582,9 +582,9 @@ export const QUESTIONS = [
     "schema_display": "Tables: customers, products, orders, order_items",
     "setup_sql": "DROP PROCEDURE IF EXISTS sp_place_order;\nDROP TABLE IF EXISTS order_items;\nDROP TABLE IF EXISTS orders;\nDROP TABLE IF EXISTS products;\nDROP TABLE IF EXISTS customers;\nCREATE TABLE customers (\n    customer_id INT PRIMARY KEY,\n    customer_name VARCHAR(40) NOT NULL,\n    city VARCHAR(20) NOT NULL\n);\nINSERT INTO customers VALUES\n(1, 'Aman Traders', 'Mohali'),\n(2, 'Bhatia Stores', 'Delhi'),\n(3, 'Kapoor and Co', 'Pune'),\n(4, 'Dhillon Mart', 'Mohali'),\n(5, 'Singla Sons', 'Delhi');\nCREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(30) NOT NULL,\n    category VARCHAR(20) NOT NULL,\n    price DECIMAL(10,2) NOT NULL,\n    stock INT NOT NULL\n);\nINSERT INTO products VALUES\n(1, 'Keyboard', 'Accessories', 1200, 50),\n(2, 'Mouse', 'Accessories', 600, 80),\n(3, 'Monitor', 'Display', 9500, 10),\n(4, 'Webcam', 'Accessories', 3000, 5),\n(5, 'Pen Drive', 'Storage', 450, 100),\n(6, 'Laptop', 'Computers', 55000, 7);\nCREATE TABLE orders (\n    order_id INT PRIMARY KEY,\n    customer_id INT NOT NULL,\n    order_date DATE NOT NULL,\n    status VARCHAR(12) NOT NULL,\n    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)\n);\nINSERT INTO orders VALUES\n(1001, 1, '2026-10-01', 'Delivered'),\n(1002, 2, '2026-10-03', 'Delivered'),\n(1003, 1, '2026-10-05', 'Cancelled'),\n(1004, 3, '2026-10-09', 'Delivered'),\n(1005, 4, '2026-10-12', 'Pending'),\n(1006, 2, '2026-10-15', 'Delivered');\nCREATE TABLE order_items (\n    order_id INT NOT NULL,\n    product_id INT NOT NULL,\n    qty INT NOT NULL,\n    PRIMARY KEY (order_id, product_id),\n    FOREIGN KEY (order_id) REFERENCES orders(order_id),\n    FOREIGN KEY (product_id) REFERENCES products(product_id)\n);\nINSERT INTO order_items VALUES\n(1001, 1, 2), (1001, 2, 5),\n(1002, 3, 2),\n(1003, 4, 1), (1003, 5, 4),\n(1004, 3, 1), (1004, 1, 3), (1004, 2, 2),\n(1005, 2, 10),\n(1006, 3, 1), (1006, 4, 2);",
     "starter_code": "",
-    "verify_sql": "",
+    "verify_sql": "CALL sp_place_order(5, 2, 10, @new_oid);\nSELECT @new_oid AS new_order_id;\nSELECT stock FROM products WHERE product_id = 2;\nSELECT * FROM orders WHERE order_id = @new_oid;",
     "hint": "SELECT COALESCE(MAX(order_id), 1000) + 1 INTO p_order_id FROM orders; then INSERT INTO orders, INSERT INTO order_items, UPDATE products.",
-    "solution": "DELIMITER //\nCREATE PROCEDURE sp_place_order(IN p_customer INT, IN p_product INT, IN p_qty INT, OUT p_order_id INT)\nBEGIN\n    SELECT COALESCE(MAX(order_id), 1000) + 1 INTO p_order_id FROM orders;\n    INSERT INTO orders VALUES (p_order_id, p_customer, '2026-11-01', 'Pending');\n    INSERT INTO order_items VALUES (p_order_id, p_product, p_qty);\n    UPDATE products SET stock = stock - p_qty WHERE product_id = p_product;\nEND //\nDELIMITER ;\nCALL sp_place_order(5, 2, 10, @new_oid);\nSELECT @new_oid AS new_order_id;\nSELECT stock FROM products WHERE product_id = 2;\nSELECT * FROM orders WHERE order_id = @new_oid;"
+    "solution": "DELIMITER //\nCREATE PROCEDURE sp_place_order(IN p_customer INT, IN p_product INT, IN p_qty INT, OUT p_order_id INT)\nBEGIN\n    SELECT COALESCE(MAX(order_id), 1000) + 1 INTO p_order_id FROM orders;\n    INSERT INTO orders VALUES (p_order_id, p_customer, '2026-11-01', 'Pending');\n    INSERT INTO order_items VALUES (p_order_id, p_product, p_qty);\n    UPDATE products SET stock = stock - p_qty WHERE product_id = p_product;\nEND //\nDELIMITER ;"
   },
   {
     "id": 40,
@@ -597,9 +597,9 @@ export const QUESTIONS = [
     "schema_display": "Table: products(product_id, product_name, category, price, stock)",
     "setup_sql": "DROP FUNCTION IF EXISTS fn_gst;\nDROP TABLE IF EXISTS products;\nCREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(30) NOT NULL,\n    category VARCHAR(20) NOT NULL,\n    price DECIMAL(10,2) NOT NULL,\n    stock INT NOT NULL\n);\nINSERT INTO products VALUES\n(1, 'Keyboard', 'Accessories', 1200, 50),\n(2, 'Mouse', 'Accessories', 600, 80),\n(3, 'Monitor', 'Display', 9500, 10),\n(4, 'Webcam', 'Accessories', 3000, 5),\n(5, 'Pen Drive', 'Storage', 450, 100),\n(6, 'Laptop', 'Computers', 55000, 7);",
     "starter_code": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT product_name, price, fn_gst(price) AS gst FROM products ORDER BY product_id;",
     "hint": "CREATE FUNCTION fn_gst(p_price DECIMAL(10,2)) RETURNS DECIMAL(10,2) DETERMINISTIC BEGIN RETURN ROUND(p_price * 0.18, 2); END //",
-    "solution": "DELIMITER //\nCREATE FUNCTION fn_gst(p_price DECIMAL(10,2))\nRETURNS DECIMAL(10,2)\nDETERMINISTIC\nBEGIN\n    RETURN ROUND(p_price * 0.18, 2);\nEND //\nDELIMITER ;\nSELECT product_name, price, fn_gst(price) AS gst FROM products ORDER BY product_id;"
+    "solution": "DELIMITER //\nCREATE FUNCTION fn_gst(p_price DECIMAL(10,2))\nRETURNS DECIMAL(10,2)\nDETERMINISTIC\nBEGIN\n    RETURN ROUND(p_price * 0.18, 2);\nEND //\nDELIMITER ;"
   },
   {
     "id": 41,
@@ -612,9 +612,9 @@ export const QUESTIONS = [
     "schema_display": "Table: employees(emp_id, emp_name, dept_id, salary, hire_date, city)",
     "setup_sql": "DROP FUNCTION IF EXISTS fn_salary_band;\nDROP TABLE IF EXISTS employees;\nDROP TABLE IF EXISTS departments;\nCREATE TABLE departments (\n    dept_id INT PRIMARY KEY,\n    dept_name VARCHAR(30) NOT NULL,\n    location VARCHAR(20) NOT NULL\n);\nINSERT INTO departments VALUES\n(10, 'Sales', 'Delhi'),\n(20, 'IT', 'Mohali'),\n(30, 'HR', 'Pune'),\n(40, 'Finance', 'Delhi'),\n(50, 'Legal', 'Mohali');\nCREATE TABLE employees (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(40) NOT NULL,\n    dept_id INT NULL,\n    salary DECIMAL(10,2) NOT NULL,\n    hire_date DATE NOT NULL,\n    city VARCHAR(20) NOT NULL,\n    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)\n);\nINSERT INTO employees VALUES\n(101, 'Aman', 10, 45000, '2021-03-15', 'Mohali'),\n(102, 'Riya', 10, 52000, '2020-07-01', 'Delhi'),\n(103, 'Karan', 20, 75000, '2019-01-10', 'Mohali'),\n(104, 'Neha', 20, 68000, '2022-05-20', 'Pune'),\n(105, 'Vikas', 20, 82000, '2018-11-05', 'Delhi'),\n(106, 'Simran', 30, 39000, '2023-02-14', 'Pune'),\n(107, 'Arjun', 30, 41000, '2021-09-09', 'Mohali'),\n(108, 'Pooja', 40, 58000, '2020-12-12', 'Delhi'),\n(109, 'Rohit', 40, 61000, '2019-06-30', 'Mohali'),\n(110, 'Isha', NULL, 48000, '2023-08-01', 'Pune');",
     "starter_code": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT emp_name, salary, fn_salary_band(salary) AS band FROM employees ORDER BY emp_id;",
     "hint": "RETURN CASE WHEN p_salary >= 70000 THEN 'High' WHEN p_salary >= 50000 THEN 'Medium' ELSE 'Low' END;",
-    "solution": "DELIMITER //\nCREATE FUNCTION fn_salary_band(p_salary DECIMAL(10,2))\nRETURNS VARCHAR(10)\nDETERMINISTIC\nBEGIN\n    IF p_salary >= 70000 THEN RETURN 'High';\n    ELSEIF p_salary >= 50000 THEN RETURN 'Medium';\n    ELSE RETURN 'Low';\n    END IF;\nEND //\nDELIMITER ;\nSELECT emp_name, salary, fn_salary_band(salary) AS band FROM employees ORDER BY emp_id;"
+    "solution": "DELIMITER //\nCREATE FUNCTION fn_salary_band(p_salary DECIMAL(10,2))\nRETURNS VARCHAR(10)\nDETERMINISTIC\nBEGIN\n    IF p_salary >= 70000 THEN RETURN 'High';\n    ELSEIF p_salary >= 50000 THEN RETURN 'Medium';\n    ELSE RETURN 'Low';\n    END IF;\nEND //\nDELIMITER ;"
   },
   {
     "id": 42,
@@ -627,9 +627,9 @@ export const QUESTIONS = [
     "schema_display": "Tables: departments, employees",
     "setup_sql": "DROP FUNCTION IF EXISTS fn_dept_headcount;\nDROP TABLE IF EXISTS employees;\nDROP TABLE IF EXISTS departments;\nCREATE TABLE departments (\n    dept_id INT PRIMARY KEY,\n    dept_name VARCHAR(30) NOT NULL,\n    location VARCHAR(20) NOT NULL\n);\nINSERT INTO departments VALUES\n(10, 'Sales', 'Delhi'),\n(20, 'IT', 'Mohali'),\n(30, 'HR', 'Pune'),\n(40, 'Finance', 'Delhi'),\n(50, 'Legal', 'Mohali');\nCREATE TABLE employees (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(40) NOT NULL,\n    dept_id INT NULL,\n    salary DECIMAL(10,2) NOT NULL,\n    hire_date DATE NOT NULL,\n    city VARCHAR(20) NOT NULL,\n    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)\n);\nINSERT INTO employees VALUES\n(101, 'Aman', 10, 45000, '2021-03-15', 'Mohali'),\n(102, 'Riya', 10, 52000, '2020-07-01', 'Delhi'),\n(103, 'Karan', 20, 75000, '2019-01-10', 'Mohali'),\n(104, 'Neha', 20, 68000, '2022-05-20', 'Pune'),\n(105, 'Vikas', 20, 82000, '2018-11-05', 'Delhi'),\n(106, 'Simran', 30, 39000, '2023-02-14', 'Pune'),\n(107, 'Arjun', 30, 41000, '2021-09-09', 'Mohali'),\n(108, 'Pooja', 40, 58000, '2020-12-12', 'Delhi'),\n(109, 'Rohit', 40, 61000, '2019-06-30', 'Mohali'),\n(110, 'Isha', NULL, 48000, '2023-08-01', 'Pune');",
     "starter_code": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT dept_name, fn_dept_headcount(dept_id) AS headcount FROM departments ORDER BY dept_id;",
     "hint": "Use READS SQL DATA in CREATE FUNCTION and SELECT COUNT(*) INTO v_cnt FROM employees WHERE dept_id = p_dept; RETURN v_cnt;",
-    "solution": "DELIMITER //\nCREATE FUNCTION fn_dept_headcount(p_dept INT)\nRETURNS INT\nREADS SQL DATA\nBEGIN\n    DECLARE v_cnt INT;\n    SELECT COUNT(*) INTO v_cnt FROM employees WHERE dept_id = p_dept;\n    RETURN v_cnt;\nEND //\nDELIMITER ;\nSELECT dept_name, fn_dept_headcount(dept_id) AS headcount FROM departments ORDER BY dept_id;"
+    "solution": "DELIMITER //\nCREATE FUNCTION fn_dept_headcount(p_dept INT)\nRETURNS INT\nREADS SQL DATA\nBEGIN\n    DECLARE v_cnt INT;\n    SELECT COUNT(*) INTO v_cnt FROM employees WHERE dept_id = p_dept;\n    RETURN v_cnt;\nEND //\nDELIMITER ;"
   },
   {
     "id": 43,
@@ -642,9 +642,9 @@ export const QUESTIONS = [
     "schema_display": "Table: products(product_id, product_name, category, price, stock)",
     "setup_sql": "DROP TRIGGER IF EXISTS trg_products_bi;\nDROP TABLE IF EXISTS products;\nCREATE TABLE products (\n    product_id INT PRIMARY KEY,\n    product_name VARCHAR(30) NOT NULL,\n    category VARCHAR(20) NOT NULL,\n    price DECIMAL(10,2) NOT NULL,\n    stock INT NOT NULL\n);\nINSERT INTO products VALUES\n(1, 'Keyboard', 'Accessories', 1200, 50),\n(2, 'Mouse', 'Accessories', 600, 80),\n(3, 'Monitor', 'Display', 9500, 10),\n(4, 'Webcam', 'Accessories', 3000, 5),\n(5, 'Pen Drive', 'Storage', 450, 100),\n(6, 'Laptop', 'Computers', 55000, 7);",
     "starter_code": "",
-    "verify_sql": "",
+    "verify_sql": "INSERT INTO products VALUES (7, ' Tablet ', 'Computers', 20000, -5);\nSELECT * FROM products WHERE product_id = 7;",
     "hint": "SET NEW.product_name = TRIM(NEW.product_name); IF NEW.stock < 0 THEN SET NEW.stock = 0; END IF;",
-    "solution": "DELIMITER //\nCREATE TRIGGER trg_products_bi\nBEFORE INSERT ON products\nFOR EACH ROW\nBEGIN\n    SET NEW.product_name = TRIM(NEW.product_name);\n    IF NEW.stock < 0 THEN\n        SET NEW.stock = 0;\n    END IF;\nEND //\nDELIMITER ;\nINSERT INTO products VALUES (7, ' Tablet ', 'Computers', 20000, -5);\nSELECT * FROM products WHERE product_id = 7;"
+    "solution": "DELIMITER //\nCREATE TRIGGER trg_products_bi\nBEFORE INSERT ON products\nFOR EACH ROW\nBEGIN\n    SET NEW.product_name = TRIM(NEW.product_name);\n    IF NEW.stock < 0 THEN\n        SET NEW.stock = 0;\n    END IF;\nEND //\nDELIMITER ;"
   },
   {
     "id": 44,
@@ -657,9 +657,9 @@ export const QUESTIONS = [
     "schema_display": "Tables: employees, salary_audit(audit_id, emp_id, old_salary, new_salary)",
     "setup_sql": "DROP TRIGGER IF EXISTS trg_emp_au;\nDROP TABLE IF EXISTS salary_audit;\nDROP TABLE IF EXISTS employees;\nDROP TABLE IF EXISTS departments;\nCREATE TABLE departments (\n    dept_id INT PRIMARY KEY,\n    dept_name VARCHAR(30) NOT NULL,\n    location VARCHAR(20) NOT NULL\n);\nINSERT INTO departments VALUES\n(10, 'Sales', 'Delhi'),\n(20, 'IT', 'Mohali'),\n(30, 'HR', 'Pune'),\n(40, 'Finance', 'Delhi'),\n(50, 'Legal', 'Mohali');\nCREATE TABLE employees (\n    emp_id INT PRIMARY KEY,\n    emp_name VARCHAR(40) NOT NULL,\n    dept_id INT NULL,\n    salary DECIMAL(10,2) NOT NULL,\n    hire_date DATE NOT NULL,\n    city VARCHAR(20) NOT NULL,\n    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)\n);\nINSERT INTO employees VALUES\n(101, 'Aman', 10, 45000, '2021-03-15', 'Mohali'),\n(102, 'Riya', 10, 52000, '2020-07-01', 'Delhi'),\n(103, 'Karan', 20, 75000, '2019-01-10', 'Mohali'),\n(104, 'Neha', 20, 68000, '2022-05-20', 'Pune'),\n(105, 'Vikas', 20, 82000, '2018-11-05', 'Delhi'),\n(106, 'Simran', 30, 39000, '2023-02-14', 'Pune'),\n(107, 'Arjun', 30, 41000, '2021-09-09', 'Mohali'),\n(108, 'Pooja', 40, 58000, '2020-12-12', 'Delhi'),\n(109, 'Rohit', 40, 61000, '2019-06-30', 'Mohali'),\n(110, 'Isha', NULL, 48000, '2023-08-01', 'Pune');\nCREATE TABLE salary_audit (audit_id INT AUTO_INCREMENT PRIMARY KEY, emp_id INT, old_salary DECIMAL(10,2), new_salary DECIMAL(10,2));",
     "starter_code": "",
-    "verify_sql": "",
+    "verify_sql": "UPDATE employees SET salary = 47000 WHERE emp_id = 101;\nUPDATE employees SET city = 'Mohali' WHERE emp_id = 102;\nUPDATE employees SET salary = 80000 WHERE emp_id = 103;\nSELECT * FROM salary_audit ORDER BY audit_id;",
     "hint": "IF OLD.salary <> NEW.salary THEN INSERT INTO salary_audit(emp_id, old_salary, new_salary) VALUES (NEW.emp_id, OLD.salary, NEW.salary); END IF;",
-    "solution": "DELIMITER //\nCREATE TRIGGER trg_emp_au\nAFTER UPDATE ON employees\nFOR EACH ROW\nBEGIN\n    IF OLD.salary <> NEW.salary THEN\n        INSERT INTO salary_audit (emp_id, old_salary, new_salary)\n        VALUES (NEW.emp_id, OLD.salary, NEW.salary);\n    END IF;\nEND //\nDELIMITER ;\nUPDATE employees SET salary = 47000 WHERE emp_id = 101;\nUPDATE employees SET city = 'Mohali' WHERE emp_id = 102;\nUPDATE employees SET salary = 80000 WHERE emp_id = 103;\nSELECT * FROM salary_audit ORDER BY audit_id;"
+    "solution": "DELIMITER //\nCREATE TRIGGER trg_emp_au\nAFTER UPDATE ON employees\nFOR EACH ROW\nBEGIN\n    IF OLD.salary <> NEW.salary THEN\n        INSERT INTO salary_audit (emp_id, old_salary, new_salary)\n        VALUES (NEW.emp_id, OLD.salary, NEW.salary);\n    END IF;\nEND //\nDELIMITER ;"
   },
   {
     "id": 45,
