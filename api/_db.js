@@ -105,7 +105,11 @@ function rowsToHtmlTable(rows, fields) {
 
 export function normalizeHtmlTables(html) {
   const matches = (html || '').match(/<TABLE[\s\S]*?<\/TABLE>/gi) || [];
-  return matches.join('').replace(/\s+/g, ' ').trim();
+  return matches
+    .join('')
+    .replace(/\bsb_[0-9a-f]{12}\b/gi, 'sandbox_db')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**
