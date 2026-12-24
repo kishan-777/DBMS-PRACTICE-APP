@@ -227,6 +227,24 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     }
   });
 
+  const [flagged, setFlagged] = useState(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(userStorageKey(ukey, 'flagged')) || '[]'));
+    } catch {
+      return new Set();
+    }
+  });
+
+  function toggleFlag(qid) {
+    setFlagged((prev) => {
+      const next = new Set(prev);
+      if (next.has(qid)) next.delete(qid);
+      else next.add(qid);
+      localStorage.setItem(userStorageKey(ukey, 'flagged'), JSON.stringify([...next]));
+      return next;
+    });
+  }
+
   const [code, setCode] = useState(() => {
     const last = Number(localStorage.getItem(userStorageKey(ukey, 'last_qid')));
     const qid = QUESTIONS.some((q) => q.id === last) ? last : QUESTIONS[0].id;
@@ -404,17 +422,24 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   );
 
   const categories = useMemo(() => {
-    const cats = ['All', ...new Set(sectionQuestions.map((q) => q.category))];
+    const flaggedCount = sectionQuestions.filter((q) => flagged.has(q.id)).length;
+    const cats = ['All', 'Flagged', ...new Set(sectionQuestions.map((q) => q.category))];
     return cats.map((c) => ({
       name: c,
-      count: c === 'All' ? sectionQuestions.length : sectionQuestions.filter((q) => q.category === c).length,
+      count:
+        c === 'All'
+          ? sectionQuestions.length
+          : c === 'Flagged'
+          ? flaggedCount
+          : sectionQuestions.filter((q) => q.category === c).length,
     }));
-  }, [sectionQuestions]);
+  }, [sectionQuestions, flagged]);
 
   const filteredQuestions = useMemo(() => {
     if (activeCategory === 'All') return sectionQuestions;
+    if (activeCategory === 'Flagged') return sectionQuestions.filter((q) => flagged.has(q.id));
     return sectionQuestions.filter((q) => q.category === activeCategory);
-  }, [activeCategory, sectionQuestions]);
+  }, [activeCategory, sectionQuestions, flagged]);
 
   useEffect(() => {
     localStorage.setItem(userStorageKey(ukey, `code_${currentId}`), code);
@@ -976,14 +1001,17 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             {filteredQuestions.map((q) => (
               <div
                 key={q.id}
-                className={`q-item ${q.id === currentQ.id ? 'active' : ''} ${solved.has(q.id) ? 'solved' : ''}`}
+                className={`q-item ${q.id === currentQ.id ? 'active' : ''} ${solved.has(q.id) ? 'solved' : ''} ${flagged.has(q.id) ? 'flagged' : ''}`}
                 onClick={() => selectQuestion(q.id)}
               >
                 <div className="q-left">
                   <span className="q-num">{displayNumMap.get(q.id)}</span>
                   <span className="q-title" title={q.title}>{q.title}</span>
                 </div>
-                {solved.has(q.id) && <span className="badge-solved">&#10003;</span>}
+                <div className="q-badges">
+                  {flagged.has(q.id) && <span className="badge-flag" title="Flagged for review">&#9873;</span>}
+                  {solved.has(q.id) && <span className="badge-solved">&#10003;</span>}
+                </div>
               </div>
             ))}
           </div>
@@ -1002,6 +1030,14 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
                   &#10003; Solved
                 </span>
               )}
+              <button
+                type="button"
+                className={`flag-btn ${flagged.has(currentQ.id) ? 'flagged' : ''}`}
+                onClick={() => toggleFlag(currentQ.id)}
+                title={flagged.has(currentQ.id) ? 'Remove review flag' : 'Flag question for later review'}
+              >
+                &#9873; {flagged.has(currentQ.id) ? 'Flagged' : 'Flag'}
+              </button>
             </div>
             <button
               className="btn-expand hide-sm"
