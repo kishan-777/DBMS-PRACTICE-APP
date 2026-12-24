@@ -290,8 +290,16 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
 
   const currentQ = useMemo(() => QUESTIONS.find((q) => q.id === currentId) || QUESTIONS[0], [currentId]);
   const parsedTables = useMemo(() => parseQuestionTables(currentQ), [currentQ]);
-  const currentIdx = useMemo(() => QUESTIONS.findIndex((q) => q.id === currentQ.id), [currentQ.id]);
-  const solvedQuestions = useMemo(() => QUESTIONS.filter((q) => solved.has(q.id)), [solved]);
+  const displayNumMap = useMemo(() => {
+    const counts = {};
+    const m = new Map();
+    for (const q of QUESTIONS) {
+      const sec = q.section || 'Set 1 ETE';
+      counts[sec] = (counts[sec] || 0) + 1;
+      m.set(q.id, counts[sec]);
+    }
+    return m;
+  }, []);
 
   useEffect(() => {
     if (!solvedMenuOpen) return;
@@ -349,6 +357,16 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   const sectionQuestions = useMemo(
     () => QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === activeSection),
     [activeSection]
+  );
+
+  const sectionIdx = useMemo(
+    () => sectionQuestions.findIndex((q) => q.id === currentQ.id),
+    [sectionQuestions, currentQ.id]
+  );
+
+  const sectionSolvedQuestions = useMemo(
+    () => sectionQuestions.filter((q) => solved.has(q.id)),
+    [sectionQuestions, solved]
   );
 
   const categories = useMemo(() => {
@@ -517,8 +535,8 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       setSolved(nextSolved);
       localStorage.setItem(userStorageKey(ukey, 'solved'), JSON.stringify([...nextSolved]));
       pushProgressToCloud(nextSolved, currentQ.id);
-      if (markSolvedOnPass && currentIdx < QUESTIONS.length - 1) {
-        setTimeout(() => selectQuestion(QUESTIONS[currentIdx + 1].id), 650);
+      if (markSolvedOnPass && sectionIdx >= 0 && sectionIdx < sectionQuestions.length - 1) {
+        setTimeout(() => selectQuestion(sectionQuestions[sectionIdx + 1].id), 650);
       }
     }
   }
@@ -555,8 +573,8 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     localStorage.setItem(userStorageKey(ukey, 'solved'), JSON.stringify([...nextSolved]));
     pushProgressToCloud(nextSolved, currentQ.id);
     setSubmitModal(null);
-    if (goToNext && currentIdx < QUESTIONS.length - 1) {
-      selectQuestion(QUESTIONS[currentIdx + 1].id);
+    if (goToNext && sectionIdx >= 0 && sectionIdx < sectionQuestions.length - 1) {
+      selectQuestion(sectionQuestions[sectionIdx + 1].id);
     }
   }
 
@@ -826,21 +844,21 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               onClick={() => setSolvedMenuOpen((o) => !o)}
               title="View solved questions"
             >
-              <span>{solved.size}/{QUESTIONS.length} Solved</span>
+              <span>{sectionSolvedQuestions.length}/{sectionQuestions.length} Solved</span>
               <span className="chev">&#9662;</span>
             </button>
             {solvedMenuOpen && (
               <div className="solved-dropdown">
                 <div className="solved-dropdown-head">
-                  Completed Questions ({solvedQuestions.length}/{QUESTIONS.length})
+                  {activeSection} Completed ({sectionSolvedQuestions.length}/{sectionQuestions.length})
                 </div>
-                {solvedQuestions.length === 0 ? (
+                {sectionSolvedQuestions.length === 0 ? (
                   <div className="solved-dropdown-empty">
                     No questions solved yet. Pass <b>Check</b> or <b>Submit</b> to track progress!
                   </div>
                 ) : (
                   <div className="solved-dropdown-list">
-                    {solvedQuestions.map((q) => (
+                    {sectionSolvedQuestions.map((q) => (
                       <button
                         key={q.id}
                         type="button"
@@ -850,7 +868,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
                           setSolvedMenuOpen(false);
                         }}
                       >
-                        <span className="sd-num">{q.id}</span>
+                        <span className="sd-num">{displayNumMap.get(q.id)}</span>
                         <span className="sd-title">{q.title}</span>
                         <span className="sd-check">&#10003;</span>
                       </button>
@@ -931,7 +949,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
                 onClick={() => selectQuestion(q.id)}
               >
                 <div className="q-left">
-                  <span className="q-num">{q.id}</span>
+                  <span className="q-num">{displayNumMap.get(q.id)}</span>
                   <span className="q-title" title={q.title}>{q.title}</span>
                 </div>
                 {solved.has(q.id) && <span className="badge-solved">&#10003;</span>}
@@ -946,7 +964,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         >
           <div className="q-header">
             <div className="q-header-left">
-              <h2>{currentQ.id}. {currentQ.title}</h2>
+              <h2>{displayNumMap.get(currentQ.id)}. {currentQ.title}</h2>
               <span className={`pill ${currentQ.difficulty}`}>{currentQ.difficulty}</span>
               {solved.has(currentQ.id) && (
                 <span className="solved-header-badge" title="Question Completed">
@@ -1063,16 +1081,16 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
           <div className="q-nav-footer">
             <button
               className="q-nav-btn"
-              disabled={currentIdx <= 0}
-              onClick={() => selectQuestion(QUESTIONS[currentIdx - 1].id)}
+              disabled={sectionIdx <= 0}
+              onClick={() => selectQuestion(sectionQuestions[sectionIdx - 1].id)}
             >
               &larr; Previous
             </button>
-            <span className="q-nav-count">Question {currentIdx + 1} of {QUESTIONS.length}</span>
+            <span className="q-nav-count">Question {sectionIdx + 1} of {sectionQuestions.length}</span>
             <button
               className="q-nav-btn"
-              disabled={currentIdx >= QUESTIONS.length - 1}
-              onClick={() => selectQuestion(QUESTIONS[currentIdx + 1].id)}
+              disabled={sectionIdx < 0 || sectionIdx >= sectionQuestions.length - 1}
+              onClick={() => selectQuestion(sectionQuestions[sectionIdx + 1].id)}
             >
               Next &rarr;
             </button>
@@ -1249,7 +1267,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       {submitModal && (
         <div className="modal-bg open" onClick={() => !submitModal.loading && setSubmitModal(null)}>
           <div className="modal submit-modal" onClick={(e) => e.stopPropagation()}>
-            <h3>Submit Question {currentQ.id}</h3>
+            <h3>Submit Question {displayNumMap.get(currentQ.id)}</h3>
             {submitModal.loading ? (
               <p className="muted" style={{ margin: '12px 0' }}>Verifying your SQL against MySQL 8.0 test cases...</p>
             ) : (
@@ -1281,7 +1299,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
                   >
                     Submit &amp; Stay
                   </button>
-                  {currentIdx < QUESTIONS.length - 1 && (
+                  {sectionIdx >= 0 && sectionIdx < sectionQuestions.length - 1 && (
                     <button
                       className="btn btn-check"
                       onClick={() => markSolvedAndClose(true)}
