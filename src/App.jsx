@@ -256,8 +256,42 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   const [busyAction, setBusyAction] = useState(null); // 'run' | 'check' | 'submit' | null
   const solvedMenuRef = useRef(null);
   const editorRef = useRef(null);
-  const resetUndoRef = useRef(null);
+  const historyRef = useRef({});
   const cloudReadyRef = useRef(false);
+
+  function ensureHistory(qid, initialCode) {
+    if (!historyRef.current[qid]) {
+      historyRef.current[qid] = {
+        stack: [{ code: initialCode, start: initialCode.length, end: initialCode.length }],
+        index: 0,
+      };
+    }
+    return historyRef.current[qid];
+  }
+
+  function commitCodeChange(nextCode, nextStart, nextEnd, restoreSelection = false) {
+    const entry = ensureHistory(currentQ.id, code);
+    const currentSnap = entry.stack[entry.index];
+    if (!currentSnap || currentSnap.code !== nextCode) {
+      const sliced = entry.stack.slice(0, entry.index + 1);
+      const startPos = typeof nextStart === 'number' ? nextStart : nextCode.length;
+      const endPos = typeof nextEnd === 'number' ? nextEnd : startPos;
+      sliced.push({ code: nextCode, start: startPos, end: endPos });
+      if (sliced.length > 200) sliced.shift();
+      entry.stack = sliced;
+      entry.index = sliced.length - 1;
+    }
+    setCode(nextCode);
+    if (restoreSelection) {
+      requestAnimationFrame(() => {
+        const ta = editorRef.current;
+        if (ta) {
+          ta.selectionStart = typeof nextStart === 'number' ? nextStart : nextCode.length;
+          ta.selectionEnd = typeof nextEnd === 'number' ? nextEnd : ta.selectionStart;
+        }
+      });
+    }
+  }
 
   function collectLocalCodeMap(email) {
     const map = {};
@@ -425,6 +459,10 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         if (savedForActive !== null) {
           setCurrentId(activeQ.id);
           setCode(savedForActive);
+          historyRef.current[activeQ.id] = {
+            stack: [{ code: savedForActive, start: savedForActive.length, end: savedForActive.length }],
+            index: 0,
+          };
         } else if (data.found && data.lastQid) {
           setCurrentId(activeQ.id);
         }
@@ -516,7 +554,9 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     const next = QUESTIONS.find((q) => q.id === id);
     setCurrentId(id);
     const saved = localStorage.getItem(userStorageKey(ukey, `code_${id}`));
-    setCode(saved !== null ? saved : (next.starter_code || ''));
+    const nextCode = saved !== null ? saved : (next.starter_code || '');
+    setCode(nextCode);
+    ensureHistory(id, nextCode);
     setMcqChoice(null);
     setMcqResult(null);
     setShowHint(false);
@@ -542,23 +582,8 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   }
 
   function replaceEditorCode(newText) {
-    if (code !== newText) {
-      resetUndoRef.current = { qid: currentQ.id, prevCode: code, expectedNew: newText };
-    }
-    const ta = editorRef.current;
-    if (ta) {
-      ta.focus();
-      ta.select();
-      try {
-        if (!document.execCommand('insertText', false, newText)) {
-          setCode(newText);
-        }
-      } catch {
-        setCode(newText);
-      }
-    } else {
-      setCode(newText);
-    }
+    commitCodeChange(newText, newText.length, newText.length, true);
+    if (editorRef.current) editorRef.current.focus();
   }
 
   function handleReset() {
@@ -666,16 +691,40 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   }
 
   function handleKeyDown(e) {
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
-      if (
-        resetUndoRef.current &&
-        resetUndoRef.current.qid === currentQ.id &&
-        code === resetUndoRef.current.expectedNew
-      ) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      const key = e.key.toLowerCase();
+      if (key === 'z' && !e.shiftKey) {
         e.preventDefault();
-        const restored = resetUndoRef.current.prevCode;
-        resetUndoRef.current = null;
-        setCode(restored);
+        const entry = ensureHistory(currentQ.id, code);
+        if (entry.index > 0) {
+          entry.index -= 1;
+          const snap = entry.stack[entry.index];
+          setCode(snap.code);
+          requestAnimationFrame(() => {
+            const ta = editorRef.current;
+            if (ta) {
+              ta.selectionStart = snap.start;
+              ta.selectionEnd = snap.end;
+            }
+          });
+        }
+        return;
+      }
+      if (key === 'y' || (key === 'z' && e.shiftKey)) {
+        e.preventDefault();
+        const entry = ensureHistory(currentQ.id, code);
+        if (entry.index < entry.stack.length - 1) {
+          entry.index += 1;
+          const snap = entry.stack[entry.index];
+          setCode(snap.code);
+          requestAnimationFrame(() => {
+            const ta = editorRef.current;
+            if (ta) {
+              ta.selectionStart = snap.start;
+              ta.selectionEnd = snap.end;
+            }
+          });
+        }
         return;
       }
     }
@@ -690,18 +739,13 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         const removeLen = Math.min(4, (linePrefix.match(/^ +/) || [''])[0].length);
         if (removeLen > 0) {
           const next = code.slice(0, lineStart) + code.slice(lineStart + removeLen);
-          setCode(next);
-          requestAnimationFrame(() => {
-            ta.selectionStart = ta.selectionEnd = Math.max(lineStart, start - removeLen);
-          });
+          const pos = Math.max(lineStart, start - removeLen);
+          commitCodeChange(next, pos, pos, true);
         }
         return;
       }
       const next = code.substring(0, start) + '    ' + code.substring(end);
-      setCode(next);
-      requestAnimationFrame(() => {
-        ta.selectionStart = ta.selectionEnd = start + 4;
-      });
+      commitCodeChange(next, start + 4, start + 4, true);
     } else if (e.key === '(' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const ta = e.target;
       const start = ta.selectionStart;
@@ -710,10 +754,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       if (start === end && (!nextChar || /[\s;)]/.test(nextChar))) {
         e.preventDefault();
         const next = code.slice(0, start) + '()' + code.slice(end);
-        setCode(next);
-        requestAnimationFrame(() => {
-          ta.selectionStart = ta.selectionEnd = start + 1;
-        });
+        commitCodeChange(next, start + 1, start + 1, true);
       }
     } else if (e.key === ')' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const ta = e.target;
@@ -745,17 +786,13 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       });
       const updatedBlock = updatedLines.join('\n');
       const next = code.slice(0, blockStart) + updatedBlock + code.slice(blockEnd);
-      setCode(next);
-      requestAnimationFrame(() => {
-        if (start === end) {
-          const delta = updatedBlock.length - block.length;
-          const pos = Math.max(blockStart, start + delta);
-          ta.selectionStart = ta.selectionEnd = pos;
-        } else {
-          ta.selectionStart = blockStart;
-          ta.selectionEnd = blockStart + updatedBlock.length;
-        }
-      });
+      if (start === end) {
+        const delta = updatedBlock.length - block.length;
+        const pos = Math.max(blockStart, start + delta);
+        commitCodeChange(next, pos, pos, true);
+      } else {
+        commitCodeChange(next, blockStart, blockStart + updatedBlock.length, true);
+      }
     } else if (e.key === 'Enter' && e.ctrlKey && e.shiftKey) {
       e.preventDefault();
       checkSQL();
@@ -782,20 +819,14 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         const insert = '\n' + innerIndent + '\n' + baseIndent;
         const next = before + insert + trimmedAfter;
         const cursorPos = before.length + 1 + innerIndent.length;
-        setCode(next);
-        requestAnimationFrame(() => {
-          ta.selectionStart = ta.selectionEnd = cursorPos;
-        });
+        commitCodeChange(next, cursorPos, cursorPos, true);
       } else {
         const shouldIndent =
           lastCharBefore === '(' || /\b(BEGIN|THEN|ELSE|LOOP)\s*$/i.test(trimmedBefore);
         const nextIndent = shouldIndent ? baseIndent + '    ' : baseIndent;
         const next = before + '\n' + nextIndent + after;
         const cursorPos = before.length + 1 + nextIndent.length;
-        setCode(next);
-        requestAnimationFrame(() => {
-          ta.selectionStart = ta.selectionEnd = cursorPos;
-        });
+        commitCodeChange(next, cursorPos, cursorPos, true);
       }
     }
   }
@@ -1206,7 +1237,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             id="sqlEditor"
             spellCheck={false}
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={(e) => commitCodeChange(e.target.value, e.target.selectionStart, e.target.selectionEnd)}
             onKeyDown={handleKeyDown}
             placeholder="Write your MySQL query here..."
           />
