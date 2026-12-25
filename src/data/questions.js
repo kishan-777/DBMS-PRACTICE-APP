@@ -1,5 +1,5 @@
-// Set 1 ETE (55) + Set 3 ETE (36)
-export const SECTIONS = ['Set 1 ETE', 'Set 3 ETE'];
+// Set 1 ETE (55) + Set 2 ETE (40) + Set 3 ETE (36)
+export const SECTIONS = ['Set 1 ETE', 'Set 2 ETE', 'Set 3 ETE'];
 export const QUESTIONS = [
   {
     "id": 1,
@@ -1386,4 +1386,655 @@ export const QUESTIONS = [
     "schema_display": "Tables: department, employee, project, employee_project",
     "starter_code": ""
   }
+,
+{
+  "id": 92,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ1",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Can a MySQL table have multiple UNIQUE constraints?",
+  "options": [
+    "No",
+    "Yes",
+    "Only two",
+    "Only if there is no primary key"
+  ],
+  "answer": 1,
+  "explanation": "A table can have only one PRIMARY KEY, but it can have multiple UNIQUE constraints on different columns."
+},
+{
+  "id": 93,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ2",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "What is the main purpose of a foreign key?",
+  "options": [
+    "To improve sorting",
+    "To establish referential integrity",
+    "To remove duplicate rows",
+    "To encrypt records"
+  ],
+  "answer": 1,
+  "explanation": "A FOREIGN KEY links a column in one table to a primary/unique key in another table to enforce referential integrity."
+},
+{
+  "id": 94,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ3",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which normal form eliminates partial functional dependencies?",
+  "options": [
+    "1NF",
+    "2NF",
+    "3NF",
+    "BCNF"
+  ],
+  "answer": 1,
+  "explanation": "Second Normal Form (2NF) requires 1NF and removes partial dependencies of non-prime attributes on a proper subset of a candidate key."
+},
+{
+  "id": 95,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ4",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which normal form eliminates transitive dependencies for non-key attributes?",
+  "options": [
+    "1NF",
+    "2NF",
+    "3NF",
+    "4NF"
+  ],
+  "answer": 2,
+  "explanation": "Third Normal Form (3NF) removes transitive dependencies where a non-prime attribute depends on another non-prime attribute."
+},
+{
+  "id": 96,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ5",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which statement about a composite primary key is correct?",
+  "options": [
+    "It contains only one column",
+    "It consists of two or more columns",
+    "It cannot contain integer columns",
+    "It must always reference another table"
+  ],
+  "answer": 1,
+  "explanation": "A composite primary key combines two or more columns to uniquely identify each row."
+},
+{
+  "id": 97,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ6",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which command permanently saves a transaction?",
+  "options": [
+    "SAVE",
+    "COMMIT",
+    "ROLLBACK",
+    "CHECKPOINT"
+  ],
+  "answer": 1,
+  "explanation": "COMMIT permanently saves all changes made during the current transaction."
+},
+{
+  "id": 98,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ7",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which MySQL object automatically executes in response to INSERT, UPDATE, or DELETE events?",
+  "options": [
+    "Stored Procedure",
+    "Trigger",
+    "Function",
+    "Cursor"
+  ],
+  "answer": 1,
+  "explanation": "A Trigger is a stored database object that fires automatically BEFORE or AFTER INSERT, UPDATE, or DELETE events on a table."
+},
+{
+  "id": 99,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ8",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which trigger timing is supported by MySQL?",
+  "options": [
+    "BEFORE and AFTER",
+    "INSTEAD OF only",
+    "BEFORE, AFTER and INSTEAD OF",
+    "AFTER and INSTEAD OF"
+  ],
+  "answer": 0,
+  "explanation": "MySQL supports BEFORE and AFTER trigger timings (it does not support INSTEAD OF triggers)."
+},
+{
+  "id": 100,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ9",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "What is the main purpose of an index?",
+  "options": [
+    "To improve data retrieval performance",
+    "To increase table size",
+    "To remove duplicate records",
+    "To prevent NULL values"
+  ],
+  "answer": 0,
+  "explanation": "Indexes speed up SELECT queries and lookups by avoiding full table scans."
+},
+{
+  "id": 101,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ10",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which command is used to modify the definition of an existing view?",
+  "options": [
+    "ALTER VIEW",
+    "UPDATE VIEW",
+    "MODIFY VIEW",
+    "CHANGE VIEW"
+  ],
+  "answer": 0,
+  "explanation": "ALTER VIEW (or CREATE OR REPLACE VIEW) modifies an existing view definition in MySQL."
+},
+{
+  "id": 102,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ11",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which statement about NULL values in MySQL is correct?",
+  "options": [
+    "NULL is equal to zero",
+    "NULL is equal to an empty string",
+    "NULL represents an unknown or missing value",
+    "NULL values are automatically converted to zero"
+  ],
+  "answer": 2,
+  "explanation": "NULL represents a missing or unknown value, not 0 or an empty string."
+},
+{
+  "id": 103,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ12",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "What happens when UNION is used to combine two SELECT statements?",
+  "options": [
+    "Duplicate records are retained by default",
+    "Duplicate records are removed by default",
+    "Only records from the first query are returned",
+    "Both queries must access the same table"
+  ],
+  "answer": 1,
+  "explanation": "UNION removes duplicate rows by default; UNION ALL retains duplicates."
+},
+{
+  "id": 104,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ13",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which statement about a correlated subquery is correct?",
+  "options": [
+    "It executes only once independently",
+    "It cannot reference the outer query",
+    "It references columns from the outer query",
+    "It always returns a single value"
+  ],
+  "answer": 2,
+  "explanation": "A correlated subquery references one or more columns from the outer query and is evaluated for each outer row."
+},
+{
+  "id": 105,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ14",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which statement about COUNT(column_name) is correct?",
+  "options": [
+    "It counts all rows including NULL values",
+    "It counts only distinct values",
+    "It ignores NULL values",
+    "It counts only duplicate values"
+  ],
+  "answer": 2,
+  "explanation": "COUNT(column_name) counts only non-NULL values in that column, whereas COUNT(*) counts all rows."
+},
+{
+  "id": 106,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ15",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which statement about LEFT JOIN is correct?",
+  "options": [
+    "It returns only matching rows",
+    "It returns all rows from the right table",
+    "It returns all rows from the left table, including unmatched rows",
+    "It returns only unmatched rows"
+  ],
+  "answer": 2,
+  "explanation": "LEFT JOIN returns every row from the left table and matching rows from the right table (with NULLs when there is no match)."
+},
+{
+  "id": 107,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ16",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "A table is in 3NF when:",
+  "options": [
+    "It contains no foreign keys.",
+    "It has no duplicate records.",
+    "It is in 2NF and has no transitive dependency of non-prime attributes on candidate keys.",
+    "It contains only one candidate key."
+  ],
+  "answer": 2,
+  "explanation": "3NF requires 2NF plus no transitive dependency of non-prime attributes on any candidate key."
+},
+{
+  "id": 108,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ17",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which ACID property ensures that committed transaction changes survive a system failure?",
+  "options": [
+    "Atomicity",
+    "Consistency",
+    "Isolation",
+    "Durability"
+  ],
+  "answer": 3,
+  "explanation": "Durability guarantees that once a transaction is committed, its changes persist even after a crash or power failure."
+},
+{
+  "id": 109,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ18",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "What is a deadlock in MySQL?",
+  "options": [
+    "A transaction that runs for a long time.",
+    "Two or more transactions waiting for resources held by each other.",
+    "A transaction that contains a syntax error.",
+    "A database table without a primary key."
+  ],
+  "answer": 1,
+  "explanation": "A deadlock occurs when two or more transactions hold locks the other needs, creating a circular wait."
+},
+{
+  "id": 110,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ19",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which of the following is correct about MySQL cursors?",
+  "options": [
+    "Cursors are used to process result sets one row at a time.",
+    "Cursors are used to create database users.",
+    "Cursors automatically create indexes.",
+    "Cursors can only be declared outside stored procedures."
+  ],
+  "answer": 0,
+  "explanation": "Cursors allow row-by-row processing of a SELECT result set inside stored routines."
+},
+{
+  "id": 111,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ20",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which statement about MySQL stored functions is correct?",
+  "options": [
+    "A stored function must return a value.",
+    "A stored function cannot accept parameters.",
+    "A stored function cannot contain any SQL statements.",
+    "A stored function must always use OUT parameters."
+  ],
+  "answer": 0,
+  "explanation": "Unlike procedures, a stored function must return a single value via RETURNS / RETURN."
+},
+{
+  "id": 112,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ21",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which constraint ensures that a column cannot contain NULL values?",
+  "options": [
+    "UNIQUE",
+    "CHECK",
+    "DEFAULT",
+    "NOT NULL"
+  ],
+  "answer": 3,
+  "explanation": "NOT NULL prevents NULL values from being inserted into a column."
+},
+{
+  "id": 113,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ22",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "What is the maximum number of primary keys allowed in a table?",
+  "options": [
+    "One",
+    "Two",
+    "Three",
+    "Unlimited"
+  ],
+  "answer": 0,
+  "explanation": "A table can have at most one PRIMARY KEY (though it can be a composite key of multiple columns)."
+},
+{
+  "id": 114,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ23",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "What is the default sorting order of the ORDER BY clause?",
+  "options": [
+    "DESC",
+    "ASC",
+    "RANDOM",
+    "No default order"
+  ],
+  "answer": 1,
+  "explanation": "ORDER BY sorts in ascending (ASC) order by default."
+},
+{
+  "id": 115,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ24",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which clause is used to filter grouped records?",
+  "options": [
+    "WHERE",
+    "ORDER BY",
+    "HAVING",
+    "DISTINCT"
+  ],
+  "answer": 2,
+  "explanation": "HAVING filters groups created by GROUP BY (and can use aggregate functions), whereas WHERE filters individual rows."
+},
+{
+  "id": 116,
+  "section": "Set 2 ETE",
+  "type": "mcq",
+  "title": "Set 2 MCQ25",
+  "category": "MCQ",
+  "difficulty": "Easy",
+  "statement": "Which command permanently removes a table structure along with its data?",
+  "options": [
+    "DELETE",
+    "TRUNCATE",
+    "DROP",
+    "REMOVE"
+  ],
+  "answer": 2,
+  "explanation": "DROP TABLE permanently removes both the table structure and all its data."
+},
+{
+  "id": 117,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q1 (New_6)",
+  "category": "Procedures",
+  "difficulty": "Medium",
+  "statement": "We want to calculate <code>1 + 2 + 3 + 4 + 5 = 15</code> using a <code>WHILE</code> loop. Create a stored procedure named <code>sumnumber()</code> that selects the final sum. <i>(Just define the procedure \u2014 our checker calls <code>CALL sumnumber();</code> automatically.)</i>",
+  "schema_display": "Stored Procedure: sumnumber()",
+  "setup_sql": "DROP PROCEDURE IF EXISTS sumnumber;",
+  "starter_code": "",
+  "verify_sql": "CALL sumnumber();",
+  "hint": "Use DELIMITER //, DECLARE i INT DEFAULT 1; DECLARE s INT DEFAULT 0; WHILE i <= 5 DO ... END WHILE; SELECT s;",
+  "solution": "DELIMITER //\nCREATE PROCEDURE sumnumber()\nBEGIN\n    DECLARE i INT DEFAULT 1;\n    DECLARE s INT DEFAULT 0;\n    WHILE i <= 5 DO\n        SET s = s + i;\n        SET i = i + 1;\n    END WHILE;\n    SELECT s;\nEND //\nDELIMITER ;"
+},
+{
+  "id": 118,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q2 (New_2)",
+  "category": "DQL",
+  "difficulty": "Easy",
+  "statement": "Select the 3rd and 4th row from the <code>employee</code> table.",
+  "schema_display": "Table: employee(id, name, age, gender, salary, department, city, country)",
+  "setup_sql": "DROP TABLE IF EXISTS employee;\nCREATE TABLE employee (\n    id INT,\n    name VARCHAR(255),\n    age INT,\n    gender VARCHAR(255),\n    salary INT,\n    department VARCHAR(255),\n    city VARCHAR(255),\n    country VARCHAR(255)\n);\nINSERT INTO employee VALUES\n(1, 'Amit', 32, 'Male', 65000, 'IT', 'Chandigarh', 'India'),\n(2, 'Kajal', 30, 'Female', 45000, 'HR', 'Indore', 'India'),\n(3, 'Ashish', 40, 'Male', 56000, 'Accounts', 'Bhopal', 'India'),\n(4, 'Radhika', 24, 'Female', 76000, 'Marketing', 'Surat', 'India'),\n(5, 'Kiran', 25, 'Female', 40000, 'Banking', 'Mumbai', 'India'),\n(6, 'Raman', 40, 'Male', 56000, 'IT', 'Delhi', 'India'),\n(7, 'Badal', 41, 'Male', 78000, 'HR', 'Chennai', 'India'),\n(8, 'Rakesh', 32, 'Male', 56000, 'Accounts', 'Bangalore', 'India'),\n(9, 'Himani', 29, 'Female', 60000, 'Marketing', 'Chennai', 'India'),\n(10, 'Radha', 27, 'Female', 56000, 'Banking', 'Bhopal', 'India'),\n(11, 'Madhav', 23, 'Male', 76000, 'IT', 'Jaipur', 'India'),\n(12, 'Tanuj', 39, 'Male', 65000, 'HR', 'Dehradun', 'India'),\n(13, 'Riya', 28, 'Female', 54000, 'Accounts', 'Ajmer', 'India'),\n(14, 'Priya', 27, 'Female', 60000, 'Marketing', 'Kolkata', 'India'),\n(15, 'Anupum', 23, 'Male', 45000, 'Banking', 'Chennai', 'India');",
+  "starter_code": "",
+  "verify_sql": "",
+  "hint": "Use LIMIT 2, 2 (offset 2, count 2) or LIMIT 2 OFFSET 2.",
+  "solution": "SELECT * FROM employee\nLIMIT 2, 2;"
+},
+{
+  "id": 119,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q3 (Query 1)",
+  "category": "DQL",
+  "difficulty": "Easy",
+  "statement": "Display employees working in the <code>IT</code> department from the <code>employee</code> table.",
+  "schema_display": "Table: employee(id, name, age, gender, salary, department, city, country)",
+  "setup_sql": "DROP TABLE IF EXISTS employee;\nCREATE TABLE employee (\n    id INT,\n    name VARCHAR(255),\n    age INT,\n    gender VARCHAR(255),\n    salary INT,\n    department VARCHAR(255),\n    city VARCHAR(255),\n    country VARCHAR(255)\n);\nINSERT INTO employee VALUES\n(1, 'Amit', 32, 'Male', 65000, 'IT', 'Chandigarh', 'India'),\n(2, 'Kajal', 30, 'Female', 45000, 'HR', 'Indore', 'India'),\n(3, 'Ashish', 40, 'Male', 56000, 'Accounts', 'Bhopal', 'India'),\n(4, 'Radhika', 24, 'Female', 76000, 'Marketing', 'Surat', 'India'),\n(5, 'Kiran', 25, 'Female', 40000, 'Banking', 'Mumbai', 'India'),\n(6, 'Raman', 40, 'Male', 56000, 'IT', 'Delhi', 'India'),\n(7, 'Badal', 41, 'Male', 78000, 'HR', 'Chennai', 'India'),\n(8, 'Rakesh', 32, 'Male', 56000, 'Accounts', 'Bangalore', 'India'),\n(9, 'Himani', 29, 'Female', 60000, 'Marketing', 'Chennai', 'India'),\n(10, 'Radha', 27, 'Female', 56000, 'Banking', 'Bhopal', 'India'),\n(11, 'Madhav', 23, 'Male', 76000, 'IT', 'Jaipur', 'India'),\n(12, 'Tanuj', 39, 'Male', 65000, 'HR', 'Dehradun', 'India'),\n(13, 'Riya', 28, 'Female', 54000, 'Accounts', 'Ajmer', 'India'),\n(14, 'Priya', 27, 'Female', 60000, 'Marketing', 'Kolkata', 'India'),\n(15, 'Anupum', 23, 'Male', 45000, 'Banking', 'Chennai', 'India');",
+  "starter_code": "",
+  "verify_sql": "",
+  "hint": "SELECT * FROM employee WHERE department = 'IT';",
+  "solution": "SELECT * FROM employee\nWHERE department = 'IT';"
+},
+{
+  "id": 120,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q4 (New_5)",
+  "category": "Functions",
+  "difficulty": "Medium",
+  "statement": "Create a stored function <code>SI(P, R, T)</code> to find the simple interest <code>SI = P * R * T / 100</code>. It will be tested with <code>SELECT SI(70000, 5.4, 3.2);</code>.",
+  "schema_display": "Stored Function: SI(P DECIMAL(12,2), R DECIMAL(6,2), T DECIMAL(6,2))",
+  "setup_sql": "DROP FUNCTION IF EXISTS SI;",
+  "starter_code": "",
+  "verify_sql": "SELECT SI(70000, 5.4, 3.2);",
+  "hint": "Use CREATE FUNCTION SI(P DECIMAL(12,2), R DECIMAL(6,2), T DECIMAL(6,2)) RETURNS DECIMAL(12,2) DETERMINISTIC BEGIN RETURN (P * R * T) / 100; END",
+  "solution": "DELIMITER //\nCREATE FUNCTION SI(P DECIMAL(12,2), R DECIMAL(6,2), T DECIMAL(6,2))\nRETURNS DECIMAL(12,2)\nDETERMINISTIC\nBEGIN\n    RETURN (P * R * T) / 100;\nEND //\nDELIMITER ;"
+},
+{
+  "id": 121,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q5 (New_4)",
+  "category": "Functions",
+  "difficulty": "Easy",
+  "statement": "Create a stored function <code>Check_num(n INT)</code> to check if the number is <code>'Even'</code> or <code>'Odd'</code>. It will be tested with <code>SELECT Check_num(6);</code>.",
+  "schema_display": "Stored Function: Check_num(n INT)",
+  "setup_sql": "DROP FUNCTION IF EXISTS Check_num;",
+  "starter_code": "",
+  "verify_sql": "SELECT Check_num(6);",
+  "hint": "Use IF n % 2 = 0 THEN RETURN 'Even'; ELSE RETURN 'Odd'; END IF;",
+  "solution": "DELIMITER //\nCREATE FUNCTION Check_num(n INT)\nRETURNS VARCHAR(10)\nDETERMINISTIC\nBEGIN\n    IF n % 2 = 0 THEN\n        RETURN 'Even';\n    ELSE\n        RETURN 'Odd';\n    END IF;\nEND //\nDELIMITER ;"
+},
+{
+  "id": 122,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q6 (New_7)",
+  "category": "Procedures",
+  "difficulty": "Easy",
+  "statement": "Create a stored procedure <code>CheckR(marks INT)</code> to check if the student has failed or passed. If marks are greater than <code>40</code>, select <code>'Pass'</code>, else <code>'Fail'</code>. It will be tested with <code>CALL CheckR(30);</code>.",
+  "schema_display": "Stored Procedure: CheckR(marks INT)",
+  "setup_sql": "DROP PROCEDURE IF EXISTS CheckR;",
+  "starter_code": "",
+  "verify_sql": "CALL CheckR(30);",
+  "hint": "IF marks > 40 THEN SELECT 'Pass' AS result; ELSE SELECT 'Fail' AS result; END IF;",
+  "solution": "DELIMITER //\nCREATE PROCEDURE CheckR(marks INT)\nBEGIN\n    IF marks > 40 THEN\n        SELECT 'Pass' AS result;\n    ELSE\n        SELECT 'Fail' AS result;\n    END IF;\nEND //\nDELIMITER ;"
+},
+{
+  "id": 123,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q7 (Query 6)",
+  "category": "Joins",
+  "difficulty": "Medium",
+  "statement": "Find the total salary in each technology using <code>INNER JOIN</code> from <code>employee</code> and <code>project</code> tables (joining on <code>employee.id = project.Pid</code>). Display <code>Technology</code> and <code>SUM(salary)</code>.",
+  "schema_display": "Tables: employee(id, name, age, gender, salary, department, city, country), project(Pid, Project_name, Technology, postal)",
+  "setup_sql": "DROP TABLE IF EXISTS employee;\nCREATE TABLE employee (\n    id INT,\n    name VARCHAR(255),\n    age INT,\n    gender VARCHAR(255),\n    salary INT,\n    department VARCHAR(255),\n    city VARCHAR(255),\n    country VARCHAR(255)\n);\nINSERT INTO employee VALUES\n(1, 'Amit', 32, 'Male', 65000, 'IT', 'Chandigarh', 'India'),\n(2, 'Kajal', 30, 'Female', 45000, 'HR', 'Indore', 'India'),\n(3, 'Ashish', 40, 'Male', 56000, 'Accounts', 'Bhopal', 'India'),\n(4, 'Radhika', 24, 'Female', 76000, 'Marketing', 'Surat', 'India'),\n(5, 'Kiran', 25, 'Female', 40000, 'Banking', 'Mumbai', 'India'),\n(6, 'Raman', 40, 'Male', 56000, 'IT', 'Delhi', 'India'),\n(7, 'Badal', 41, 'Male', 78000, 'HR', 'Chennai', 'India'),\n(8, 'Rakesh', 32, 'Male', 56000, 'Accounts', 'Bangalore', 'India'),\n(9, 'Himani', 29, 'Female', 60000, 'Marketing', 'Chennai', 'India'),\n(10, 'Radha', 27, 'Female', 56000, 'Banking', 'Bhopal', 'India'),\n(11, 'Madhav', 23, 'Male', 76000, 'IT', 'Jaipur', 'India'),\n(12, 'Tanuj', 39, 'Male', 65000, 'HR', 'Dehradun', 'India'),\n(13, 'Riya', 28, 'Female', 54000, 'Accounts', 'Ajmer', 'India'),\n(14, 'Priya', 27, 'Female', 60000, 'Marketing', 'Kolkata', 'India'),\n(15, 'Anupum', 23, 'Male', 45000, 'Banking', 'Chennai', 'India');\nDROP TABLE IF EXISTS project;\nCREATE TABLE project (\n    Pid INT,\n    Project_name VARCHAR(255),\n    Technology VARCHAR(255),\n    postal INT\n);\nINSERT INTO project VALUES\n(1, 'Posten', 'SQL', 37373),\n(2, 'Kalmar', 'Python', 36738),\n(3, 'Bata', 'Azure', 37392),\n(4, 'Qwerty', 'Testing', 65849),\n(5, 'Rabts', 'AWS', 53637),\n(6, 'Raditt', 'SQL', 36738),\n(7, 'Transt', 'Python', 23679),\n(8, 'Appy', 'Azure', 45373),\n(9, 'Pines', 'Testing', 37382),\n(10, 'Dewo', 'AWS', 56782);",
+  "starter_code": "",
+  "verify_sql": "",
+  "hint": "SELECT p.Technology, SUM(e.salary) AS total_salary FROM employee e INNER JOIN project p ON e.id = p.Pid GROUP BY p.Technology;",
+  "solution": "SELECT p.Technology, SUM(e.salary) AS total_salary\nFROM employee e\nINNER JOIN project p ON e.id = p.Pid\nGROUP BY p.Technology;"
+},
+{
+  "id": 124,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q8 (New_8)",
+  "category": "DQL",
+  "difficulty": "Easy",
+  "statement": "Find all the males from the <code>IT</code> department in the <code>employee</code> table.",
+  "schema_display": "Table: employee(id, name, age, gender, salary, department, city, country)",
+  "setup_sql": "DROP TABLE IF EXISTS employee;\nCREATE TABLE employee (\n    id INT,\n    name VARCHAR(255),\n    age INT,\n    gender VARCHAR(255),\n    salary INT,\n    department VARCHAR(255),\n    city VARCHAR(255),\n    country VARCHAR(255)\n);\nINSERT INTO employee VALUES\n(1, 'Amit', 32, 'Male', 65000, 'IT', 'Chandigarh', 'India'),\n(2, 'Kajal', 30, 'Female', 45000, 'HR', 'Indore', 'India'),\n(3, 'Ashish', 40, 'Male', 56000, 'Accounts', 'Bhopal', 'India'),\n(4, 'Radhika', 24, 'Female', 76000, 'Marketing', 'Surat', 'India'),\n(5, 'Kiran', 25, 'Female', 40000, 'Banking', 'Mumbai', 'India'),\n(6, 'Raman', 40, 'Male', 56000, 'IT', 'Delhi', 'India'),\n(7, 'Badal', 41, 'Male', 78000, 'HR', 'Chennai', 'India'),\n(8, 'Rakesh', 32, 'Male', 56000, 'Accounts', 'Bangalore', 'India'),\n(9, 'Himani', 29, 'Female', 60000, 'Marketing', 'Chennai', 'India'),\n(10, 'Radha', 27, 'Female', 56000, 'Banking', 'Bhopal', 'India'),\n(11, 'Madhav', 23, 'Male', 76000, 'IT', 'Jaipur', 'India'),\n(12, 'Tanuj', 39, 'Male', 65000, 'HR', 'Dehradun', 'India'),\n(13, 'Riya', 28, 'Female', 54000, 'Accounts', 'Ajmer', 'India'),\n(14, 'Priya', 27, 'Female', 60000, 'Marketing', 'Kolkata', 'India'),\n(15, 'Anupum', 23, 'Male', 45000, 'Banking', 'Chennai', 'India');",
+  "starter_code": "",
+  "verify_sql": "",
+  "hint": "SELECT * FROM employee WHERE gender = 'Male' AND department = 'IT';",
+  "solution": "SELECT * FROM employee\nWHERE gender = 'Male' AND department = 'IT';"
+},
+{
+  "id": 125,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q9 (Query 5)",
+  "category": "Joins",
+  "difficulty": "Easy",
+  "statement": "Join <code>employee</code> and <code>project</code> tables using <code>INNER JOIN</code> (on <code>employee.id = project.Pid</code>).",
+  "schema_display": "Tables: employee(id, name, age, gender, salary, department, city, country), project(Pid, Project_name, Technology, postal)",
+  "setup_sql": "DROP TABLE IF EXISTS employee;\nCREATE TABLE employee (\n    id INT,\n    name VARCHAR(255),\n    age INT,\n    gender VARCHAR(255),\n    salary INT,\n    department VARCHAR(255),\n    city VARCHAR(255),\n    country VARCHAR(255)\n);\nINSERT INTO employee VALUES\n(1, 'Amit', 32, 'Male', 65000, 'IT', 'Chandigarh', 'India'),\n(2, 'Kajal', 30, 'Female', 45000, 'HR', 'Indore', 'India'),\n(3, 'Ashish', 40, 'Male', 56000, 'Accounts', 'Bhopal', 'India'),\n(4, 'Radhika', 24, 'Female', 76000, 'Marketing', 'Surat', 'India'),\n(5, 'Kiran', 25, 'Female', 40000, 'Banking', 'Mumbai', 'India'),\n(6, 'Raman', 40, 'Male', 56000, 'IT', 'Delhi', 'India'),\n(7, 'Badal', 41, 'Male', 78000, 'HR', 'Chennai', 'India'),\n(8, 'Rakesh', 32, 'Male', 56000, 'Accounts', 'Bangalore', 'India'),\n(9, 'Himani', 29, 'Female', 60000, 'Marketing', 'Chennai', 'India'),\n(10, 'Radha', 27, 'Female', 56000, 'Banking', 'Bhopal', 'India'),\n(11, 'Madhav', 23, 'Male', 76000, 'IT', 'Jaipur', 'India'),\n(12, 'Tanuj', 39, 'Male', 65000, 'HR', 'Dehradun', 'India'),\n(13, 'Riya', 28, 'Female', 54000, 'Accounts', 'Ajmer', 'India'),\n(14, 'Priya', 27, 'Female', 60000, 'Marketing', 'Kolkata', 'India'),\n(15, 'Anupum', 23, 'Male', 45000, 'Banking', 'Chennai', 'India');\nDROP TABLE IF EXISTS project;\nCREATE TABLE project (\n    Pid INT,\n    Project_name VARCHAR(255),\n    Technology VARCHAR(255),\n    postal INT\n);\nINSERT INTO project VALUES\n(1, 'Posten', 'SQL', 37373),\n(2, 'Kalmar', 'Python', 36738),\n(3, 'Bata', 'Azure', 37392),\n(4, 'Qwerty', 'Testing', 65849),\n(5, 'Rabts', 'AWS', 53637),\n(6, 'Raditt', 'SQL', 36738),\n(7, 'Transt', 'Python', 23679),\n(8, 'Appy', 'Azure', 45373),\n(9, 'Pines', 'Testing', 37382),\n(10, 'Dewo', 'AWS', 56782);",
+  "starter_code": "",
+  "verify_sql": "",
+  "hint": "SELECT * FROM employee e INNER JOIN project p ON e.id = p.Pid;",
+  "solution": "SELECT * FROM employee e\nINNER JOIN project p ON e.id = p.Pid;"
+},
+{
+  "id": 126,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q10 (Query 3)",
+  "category": "Aggregates",
+  "difficulty": "Easy",
+  "statement": "Find the total salary from each department in the <code>employee</code> table.",
+  "schema_display": "Table: employee(id, name, age, gender, salary, department, city, country)",
+  "setup_sql": "DROP TABLE IF EXISTS employee;\nCREATE TABLE employee (\n    id INT,\n    name VARCHAR(255),\n    age INT,\n    gender VARCHAR(255),\n    salary INT,\n    department VARCHAR(255),\n    city VARCHAR(255),\n    country VARCHAR(255)\n);\nINSERT INTO employee VALUES\n(1, 'Amit', 32, 'Male', 65000, 'IT', 'Chandigarh', 'India'),\n(2, 'Kajal', 30, 'Female', 45000, 'HR', 'Indore', 'India'),\n(3, 'Ashish', 40, 'Male', 56000, 'Accounts', 'Bhopal', 'India'),\n(4, 'Radhika', 24, 'Female', 76000, 'Marketing', 'Surat', 'India'),\n(5, 'Kiran', 25, 'Female', 40000, 'Banking', 'Mumbai', 'India'),\n(6, 'Raman', 40, 'Male', 56000, 'IT', 'Delhi', 'India'),\n(7, 'Badal', 41, 'Male', 78000, 'HR', 'Chennai', 'India'),\n(8, 'Rakesh', 32, 'Male', 56000, 'Accounts', 'Bangalore', 'India'),\n(9, 'Himani', 29, 'Female', 60000, 'Marketing', 'Chennai', 'India'),\n(10, 'Radha', 27, 'Female', 56000, 'Banking', 'Bhopal', 'India'),\n(11, 'Madhav', 23, 'Male', 76000, 'IT', 'Jaipur', 'India'),\n(12, 'Tanuj', 39, 'Male', 65000, 'HR', 'Dehradun', 'India'),\n(13, 'Riya', 28, 'Female', 54000, 'Accounts', 'Ajmer', 'India'),\n(14, 'Priya', 27, 'Female', 60000, 'Marketing', 'Kolkata', 'India'),\n(15, 'Anupum', 23, 'Male', 45000, 'Banking', 'Chennai', 'India');",
+  "starter_code": "",
+  "verify_sql": "",
+  "hint": "SELECT department, SUM(salary) AS total_salary FROM employee GROUP BY department;",
+  "solution": "SELECT department, SUM(salary) AS total_salary\nFROM employee\nGROUP BY department;"
+},
+{
+  "id": 127,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q11 (Query 2)",
+  "category": "Subqueries",
+  "difficulty": "Easy",
+  "statement": "Write a query to find the employee(s) whose salary is greater than the average salary of all employees.",
+  "schema_display": "Table: employee(id, name, age, gender, salary, department, city, country)",
+  "setup_sql": "DROP TABLE IF EXISTS employee;\nCREATE TABLE employee (\n    id INT,\n    name VARCHAR(255),\n    age INT,\n    gender VARCHAR(255),\n    salary INT,\n    department VARCHAR(255),\n    city VARCHAR(255),\n    country VARCHAR(255)\n);\nINSERT INTO employee VALUES\n(1, 'Amit', 32, 'Male', 65000, 'IT', 'Chandigarh', 'India'),\n(2, 'Kajal', 30, 'Female', 45000, 'HR', 'Indore', 'India'),\n(3, 'Ashish', 40, 'Male', 56000, 'Accounts', 'Bhopal', 'India'),\n(4, 'Radhika', 24, 'Female', 76000, 'Marketing', 'Surat', 'India'),\n(5, 'Kiran', 25, 'Female', 40000, 'Banking', 'Mumbai', 'India'),\n(6, 'Raman', 40, 'Male', 56000, 'IT', 'Delhi', 'India'),\n(7, 'Badal', 41, 'Male', 78000, 'HR', 'Chennai', 'India'),\n(8, 'Rakesh', 32, 'Male', 56000, 'Accounts', 'Bangalore', 'India'),\n(9, 'Himani', 29, 'Female', 60000, 'Marketing', 'Chennai', 'India'),\n(10, 'Radha', 27, 'Female', 56000, 'Banking', 'Bhopal', 'India'),\n(11, 'Madhav', 23, 'Male', 76000, 'IT', 'Jaipur', 'India'),\n(12, 'Tanuj', 39, 'Male', 65000, 'HR', 'Dehradun', 'India'),\n(13, 'Riya', 28, 'Female', 54000, 'Accounts', 'Ajmer', 'India'),\n(14, 'Priya', 27, 'Female', 60000, 'Marketing', 'Kolkata', 'India'),\n(15, 'Anupum', 23, 'Male', 45000, 'Banking', 'Chennai', 'India');",
+  "starter_code": "",
+  "verify_sql": "",
+  "hint": "SELECT * FROM employee WHERE salary > (SELECT AVG(salary) FROM employee);",
+  "solution": "SELECT * FROM employee\nWHERE salary > (SELECT AVG(salary) FROM employee);"
+},
+{
+  "id": 128,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q12 (Query 4)",
+  "category": "Subqueries",
+  "difficulty": "Medium",
+  "statement": "Find the 2nd highest salary from the <code>employee</code> table.",
+  "schema_display": "Table: employee(id, name, age, gender, salary, department, city, country)",
+  "setup_sql": "DROP TABLE IF EXISTS employee;\nCREATE TABLE employee (\n    id INT,\n    name VARCHAR(255),\n    age INT,\n    gender VARCHAR(255),\n    salary INT,\n    department VARCHAR(255),\n    city VARCHAR(255),\n    country VARCHAR(255)\n);\nINSERT INTO employee VALUES\n(1, 'Amit', 32, 'Male', 65000, 'IT', 'Chandigarh', 'India'),\n(2, 'Kajal', 30, 'Female', 45000, 'HR', 'Indore', 'India'),\n(3, 'Ashish', 40, 'Male', 56000, 'Accounts', 'Bhopal', 'India'),\n(4, 'Radhika', 24, 'Female', 76000, 'Marketing', 'Surat', 'India'),\n(5, 'Kiran', 25, 'Female', 40000, 'Banking', 'Mumbai', 'India'),\n(6, 'Raman', 40, 'Male', 56000, 'IT', 'Delhi', 'India'),\n(7, 'Badal', 41, 'Male', 78000, 'HR', 'Chennai', 'India'),\n(8, 'Rakesh', 32, 'Male', 56000, 'Accounts', 'Bangalore', 'India'),\n(9, 'Himani', 29, 'Female', 60000, 'Marketing', 'Chennai', 'India'),\n(10, 'Radha', 27, 'Female', 56000, 'Banking', 'Bhopal', 'India'),\n(11, 'Madhav', 23, 'Male', 76000, 'IT', 'Jaipur', 'India'),\n(12, 'Tanuj', 39, 'Male', 65000, 'HR', 'Dehradun', 'India'),\n(13, 'Riya', 28, 'Female', 54000, 'Accounts', 'Ajmer', 'India'),\n(14, 'Priya', 27, 'Female', 60000, 'Marketing', 'Kolkata', 'India'),\n(15, 'Anupum', 23, 'Male', 45000, 'Banking', 'Chennai', 'India');",
+  "starter_code": "",
+  "verify_sql": "",
+  "hint": "SELECT MAX(salary) AS second_highest_salary FROM employee WHERE salary < (SELECT MAX(salary) FROM employee);",
+  "solution": "SELECT MAX(salary) AS second_highest_salary\nFROM employee\nWHERE salary < (SELECT MAX(salary) FROM employee);"
+},
+{
+  "id": 129,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q13 (New_3)",
+  "category": "Subqueries",
+  "difficulty": "Medium",
+  "statement": "Find the second lowest salary in the <code>employee</code> table aliased as <code>second_lowest_salary</code>.",
+  "schema_display": "Table: employee(id, name, age, gender, salary, department, city, country)",
+  "setup_sql": "DROP TABLE IF EXISTS employee;\nCREATE TABLE employee (\n    id INT,\n    name VARCHAR(255),\n    age INT,\n    gender VARCHAR(255),\n    salary INT,\n    department VARCHAR(255),\n    city VARCHAR(255),\n    country VARCHAR(255)\n);\nINSERT INTO employee VALUES\n(1, 'Amit', 32, 'Male', 65000, 'IT', 'Chandigarh', 'India'),\n(2, 'Kajal', 30, 'Female', 45000, 'HR', 'Indore', 'India'),\n(3, 'Ashish', 40, 'Male', 56000, 'Accounts', 'Bhopal', 'India'),\n(4, 'Radhika', 24, 'Female', 76000, 'Marketing', 'Surat', 'India'),\n(5, 'Kiran', 25, 'Female', 40000, 'Banking', 'Mumbai', 'India'),\n(6, 'Raman', 40, 'Male', 56000, 'IT', 'Delhi', 'India'),\n(7, 'Badal', 41, 'Male', 78000, 'HR', 'Chennai', 'India'),\n(8, 'Rakesh', 32, 'Male', 56000, 'Accounts', 'Bangalore', 'India'),\n(9, 'Himani', 29, 'Female', 60000, 'Marketing', 'Chennai', 'India'),\n(10, 'Radha', 27, 'Female', 56000, 'Banking', 'Bhopal', 'India'),\n(11, 'Madhav', 23, 'Male', 76000, 'IT', 'Jaipur', 'India'),\n(12, 'Tanuj', 39, 'Male', 65000, 'HR', 'Dehradun', 'India'),\n(13, 'Riya', 28, 'Female', 54000, 'Accounts', 'Ajmer', 'India'),\n(14, 'Priya', 27, 'Female', 60000, 'Marketing', 'Kolkata', 'India'),\n(15, 'Anupum', 23, 'Male', 45000, 'Banking', 'Chennai', 'India');",
+  "starter_code": "",
+  "verify_sql": "",
+  "hint": "SELECT MIN(salary) AS second_lowest_salary FROM employee WHERE salary > (SELECT MIN(salary) FROM employee);",
+  "solution": "SELECT MIN(salary) AS second_lowest_salary\nFROM employee\nWHERE salary > (SELECT MIN(salary) FROM employee);"
+},
+{
+  "id": 130,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q14 (New_1)",
+  "category": "Views",
+  "difficulty": "Easy",
+  "statement": "Create a view named <code>viewf</code> which will have all the female employees from the <code>employee</code> table.",
+  "schema_display": "Table: employee(id, name, age, gender, salary, department, city, country)",
+  "setup_sql": "DROP VIEW IF EXISTS viewf;\nDROP TABLE IF EXISTS employee;\nCREATE TABLE employee (\n    id INT,\n    name VARCHAR(255),\n    age INT,\n    gender VARCHAR(255),\n    salary INT,\n    department VARCHAR(255),\n    city VARCHAR(255),\n    country VARCHAR(255)\n);\nINSERT INTO employee VALUES\n(1, 'Amit', 32, 'Male', 65000, 'IT', 'Chandigarh', 'India'),\n(2, 'Kajal', 30, 'Female', 45000, 'HR', 'Indore', 'India'),\n(3, 'Ashish', 40, 'Male', 56000, 'Accounts', 'Bhopal', 'India'),\n(4, 'Radhika', 24, 'Female', 76000, 'Marketing', 'Surat', 'India'),\n(5, 'Kiran', 25, 'Female', 40000, 'Banking', 'Mumbai', 'India'),\n(6, 'Raman', 40, 'Male', 56000, 'IT', 'Delhi', 'India'),\n(7, 'Badal', 41, 'Male', 78000, 'HR', 'Chennai', 'India'),\n(8, 'Rakesh', 32, 'Male', 56000, 'Accounts', 'Bangalore', 'India'),\n(9, 'Himani', 29, 'Female', 60000, 'Marketing', 'Chennai', 'India'),\n(10, 'Radha', 27, 'Female', 56000, 'Banking', 'Bhopal', 'India'),\n(11, 'Madhav', 23, 'Male', 76000, 'IT', 'Jaipur', 'India'),\n(12, 'Tanuj', 39, 'Male', 65000, 'HR', 'Dehradun', 'India'),\n(13, 'Riya', 28, 'Female', 54000, 'Accounts', 'Ajmer', 'India'),\n(14, 'Priya', 27, 'Female', 60000, 'Marketing', 'Kolkata', 'India'),\n(15, 'Anupum', 23, 'Male', 45000, 'Banking', 'Chennai', 'India');",
+  "starter_code": "",
+  "verify_sql": "SELECT * FROM viewf ORDER BY id;",
+  "hint": "CREATE VIEW viewf AS SELECT * FROM employee WHERE gender = 'Female';",
+  "solution": "CREATE VIEW viewf AS\nSELECT * FROM employee\nWHERE gender = 'Female';"
+},
+{
+  "id": 131,
+  "section": "Set 2 ETE",
+  "type": "coding",
+  "title": "Set 2 Q15 (Query 7)",
+  "category": "DQL",
+  "difficulty": "Easy",
+  "statement": "Sort the data as per <code>Technology</code> in the <code>project</code> table.",
+  "schema_display": "Table: project(Pid, Project_name, Technology, postal)",
+  "setup_sql": "DROP TABLE IF EXISTS project;\nCREATE TABLE project (\n    Pid INT,\n    Project_name VARCHAR(255),\n    Technology VARCHAR(255),\n    postal INT\n);\nINSERT INTO project VALUES\n(1, 'Posten', 'SQL', 37373),\n(2, 'Kalmar', 'Python', 36738),\n(3, 'Bata', 'Azure', 37392),\n(4, 'Qwerty', 'Testing', 65849),\n(5, 'Rabts', 'AWS', 53637),\n(6, 'Raditt', 'SQL', 36738),\n(7, 'Transt', 'Python', 23679),\n(8, 'Appy', 'Azure', 45373),\n(9, 'Pines', 'Testing', 37382),\n(10, 'Dewo', 'AWS', 56782);",
+  "starter_code": "",
+  "verify_sql": "",
+  "hint": "SELECT * FROM project ORDER BY Technology;",
+  "solution": "SELECT * FROM project\nORDER BY Technology;"
+}
 ];
