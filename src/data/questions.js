@@ -1,5 +1,5 @@
-// Set 1 ETE (55) + Set 2 ETE (40) + Set 3 ETE (36) + Set 4 ETE (37) + Set 5 ETE (35)
-export const SECTIONS = ['Set 1 ETE', 'Set 2 ETE', 'Set 3 ETE', 'Set 4 ETE', 'Set 5 ETE'];
+// Set 1 ETE (55) + Set 2 ETE (40) + Set 3 ETE (36) + Set 4 ETE (37) + Set 5 ETE (35) + Set 6 ETE (42)
+export const SECTIONS = ['Set 1 ETE', 'Set 2 ETE', 'Set 3 ETE', 'Set 4 ETE', 'Set 5 ETE', 'Set 6 ETE'];
 export const QUESTIONS = [
   {
     "id": 1,
@@ -3113,6 +3113,692 @@ export const QUESTIONS = [
     "solution": "CREATE TABLE instructor_room (instructor VARCHAR(40) PRIMARY KEY, room VARCHAR(20));\nCREATE TABLE course_assign (course_id INT, instructor VARCHAR(40), PRIMARY KEY (course_id, instructor), FOREIGN KEY (instructor) REFERENCES instructor_room(instructor));\nINSERT INTO instructor_room SELECT DISTINCT instructor, room FROM course_instructor;\nINSERT INTO course_assign SELECT course_id, instructor FROM course_instructor;",
     "id": 203,
     "section": "Set 5 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "id": 204,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ1",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which of the following problems is commonly associated with traditional file processing systems?",
+    "options": [
+      "Data independence",
+      "Data redundancy and inconsistency",
+      "Centralized data security",
+      "Automatic concurrency control"
+    ],
+    "answer": 1,
+    "explanation": "Traditional file systems store duplicate copies of data across separate files, leading to redundancy and inconsistency."
+  },
+  {
+    "id": 205,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ2",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which DBMS user is mainly responsible for schema definition, user authorization, and backup and recovery?",
+    "options": [
+      "Naive user",
+      "Casual user",
+      "Application programmer",
+      "Database Administrator"
+    ],
+    "answer": 3,
+    "explanation": "The Database Administrator (DBA) manages schema definition, access control/authorization, and backup & recovery."
+  },
+  {
+    "id": 206,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ3",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which statement about SQL joins is correct?",
+    "options": [
+      "INNER JOIN returns all records from both tables, including unmatched records.",
+      "LEFT JOIN returns all records from the left table and matching records from the right table.",
+      "RIGHT JOIN returns only matching records.",
+      "FULL OUTER JOIN returns only records from the left table."
+    ],
+    "answer": 1,
+    "explanation": "LEFT JOIN keeps all rows from the left table and fills unmatched right-table columns with NULL."
+  },
+  {
+    "id": 207,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ4",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Consider:<pre class=\"mcq-code\">START TRANSACTION;\nUPDATE Accounts SET Balance = Balance - 1000 WHERE Account_ID = 101;\nUPDATE Accounts SET Balance = Balance + 1000 WHERE Account_ID = 102;\nCOMMIT;</pre>Which ACID property primarily ensures that the two operations are treated as one complete unit?",
+    "options": [
+      "Consistency",
+      "Atomicity",
+      "Isolation",
+      "Durability"
+    ],
+    "answer": 1,
+    "explanation": "Atomicity ensures 'all-or-nothing' execution: either both updates succeed together or neither is applied."
+  },
+  {
+    "id": 208,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ5",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Consider relation <code>R(A, B, C)</code> with FDs <code>A &rarr; B</code> and <code>B &rarr; C</code>. If decomposed into <code>R1(A, B)</code> and <code>R2(B, C)</code>, which statement is correct?",
+    "options": [
+      "The decomposition is lossy and does not preserve dependencies.",
+      "The decomposition is lossless and dependency preserving.",
+      "The decomposition is always in BCNF.",
+      "The decomposition removes all functional dependencies."
+    ],
+    "answer": 1,
+    "explanation": "Common attribute B is a superkey of R2 (B -> C), so the join is lossless, and both A -> B (in R1) and B -> C (in R2) are preserved."
+  },
+  {
+    "id": 209,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ6",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Consider:<pre class=\"mcq-code\">CREATE VIEW HighSalary AS\nSELECT Emp_ID, Name, Salary FROM Employee WHERE Salary > 50000;</pre>Which statement is correct?",
+    "options": [
+      "It creates a permanent physical copy of all Employee records.",
+      "It creates a virtual table based on the SELECT query, which can be queried like a table.",
+      "It deletes employees earning less than 50000.",
+      "It creates an index on Salary."
+    ],
+    "answer": 1,
+    "explanation": "A standard SQL view is a virtual table defined by a SELECT query."
+  },
+  {
+    "id": 210,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ7",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which of the following correctly describes the normal forms?",
+    "options": [
+      "1NF removes transitive dependency, 2NF removes multivalued attributes, and 3NF removes primary keys.",
+      "1NF ensures atomic values, 2NF removes partial dependency, 3NF removes transitive dependency, and BCNF requires every non-trivial determinant to be a superkey.",
+      "1NF and 2NF are identical.",
+      "BCNF allows every determinant to be a non-key attribute."
+    ],
+    "answer": 1,
+    "explanation": "1NF = atomicity, 2NF = no partial dependency, 3NF = no transitive dependency, BCNF = every determinant is a superkey."
+  },
+  {
+    "id": 211,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ8",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "A department can have many employees, but each employee belongs to only one department. While converting this <code>1:N</code> relationship into relational tables, where should the foreign key be placed?",
+    "options": [
+      "Department table",
+      "Employee table",
+      "Both tables",
+      "A separate table is always mandatory"
+    ],
+    "answer": 1,
+    "explanation": "In a 1:N relationship, the primary key of the '1' side (Department) is added as a foreign key on the 'N' side (Employee)."
+  },
+  {
+    "id": 212,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ9",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which of the following statements is correct?",
+    "options": [
+      "External level describes physical storage, and internal level describes user views.",
+      "Schema represents the database structure, Instance represents data at a particular time, and Metadata describes data about data.",
+      "Metadata represents only the actual records stored in a table.",
+      "Database administrators are not considered DBMS users."
+    ],
+    "answer": 1,
+    "explanation": "Schema = structure/blueprint, Instance = current snapshot of data, Metadata = data describing the schema/objects."
+  },
+  {
+    "id": 213,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ10",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Consider:<pre class=\"mcq-code\">CREATE TRIGGER BeforeInsert\nBEFORE INSERT ON Employee FOR EACH ROW\nBEGIN\n  SET NEW.Name = UPPER(NEW.Name);\nEND;</pre>What happens when a record with <code>Name = 'rahul'</code> is inserted?",
+    "options": [
+      "Name will be stored as 'rahul'.",
+      "Name will automatically be stored as 'RAHUL'.",
+      "The INSERT statement will be cancelled.",
+      "The trigger will delete the existing records."
+    ],
+    "answer": 1,
+    "explanation": "BEFORE INSERT triggers can modify NEW column values before the row is written to the table."
+  },
+  {
+    "id": 214,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ11",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Consider:<pre class=\"mcq-code\">CREATE PROCEDURE GetSquare(IN num INT, OUT result INT)\nBEGIN\n  SET result = num * num;\nEND;</pre>Which statement correctly describes the parameters?",
+    "options": [
+      "IN returns values to the caller, and OUT accepts values from the caller.",
+      "IN accepts input from the caller, and OUT sends the calculated result to the caller.",
+      "Both IN and OUT are used only for declaring local variables.",
+      "OUT parameters cannot be modified inside procedures."
+    ],
+    "answer": 1,
+    "explanation": "IN passes values into a procedure; OUT returns modified values back to the caller."
+  },
+  {
+    "id": 215,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ12",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which statement is correct regarding database storage and indexing?",
+    "options": [
+      "A record format defines how fields are organized, and an index helps locate records efficiently.",
+      "A primary index always contains duplicate search keys.",
+      "A clustered index never affects physical data organization.",
+      "A B-tree is used only for storing text files and cannot support searching."
+    ],
+    "answer": 0,
+    "explanation": "Record formats describe physical field layout; indexes speed up record lookups."
+  },
+  {
+    "id": 216,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ13",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "What will be the output of:<pre class=\"mcq-code\">CREATE PROCEDURE CheckMarks()\nBEGIN\n  DECLARE marks INT DEFAULT 75;\n  IF marks >= 60 THEN SELECT 'Pass' AS Result;\n  ELSE SELECT 'Fail' AS Result;\n  END IF;\nEND;</pre>",
+    "options": [
+      "Fail",
+      "Pass",
+      "NULL",
+      "Syntax Error"
+    ],
+    "answer": 1,
+    "explanation": "Since marks = 75 >= 60, the IF branch executes and selects 'Pass'."
+  },
+  {
+    "id": 217,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ14",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Transaction T1 reads a balance of &#8377;5,000. Before T1 updates it, Transaction T2 updates the balance to &#8377;7,000 and commits. T1 then updates the balance using its previously read value. Which concurrency problem can occur?",
+    "options": [
+      "Dirty Read",
+      "Lost Update",
+      "Phantom Read",
+      "Cascading Rollback"
+    ],
+    "answer": 1,
+    "explanation": "T1 overwrites T2's committed update using a stale value \u2014 this is the Lost Update problem."
+  },
+  {
+    "id": 218,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ15",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which of the following correctly differentiates Schema and Instance?",
+    "options": [
+      "Schema represents current data",
+      "Instance represents database structure",
+      "Schema represents database structure, while Instance represents current data",
+      "Both are identical"
+    ],
+    "answer": 2,
+    "explanation": "Schema is the logical structure; Instance is the data stored at a specific moment."
+  },
+  {
+    "id": 219,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ16",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Consider the relational algebra expression: <code>&pi; Name (&sigma; City='Delhi' (STUDENT))</code>. What does this expression return?",
+    "options": [
+      "All student records from Delhi",
+      "Names of students belonging to Delhi",
+      "All cities of students",
+      "Student names from every city"
+    ],
+    "answer": 1,
+    "explanation": "Selection (\u03c3) filters rows where City='Delhi', and projection (\u03c0) keeps only the Name column."
+  },
+  {
+    "id": 220,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ17",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Consider:<pre class=\"mcq-code\">SELECT Name FROM Employee\nWHERE Salary > (SELECT AVG(Salary) FROM Employee);</pre>What will this query return?",
+    "options": [
+      "Employees earning less than average salary",
+      "Employees earning exactly average salary",
+      "Employees earning more than average salary",
+      "All employees irrespective of salary"
+    ],
+    "answer": 2,
+    "explanation": "The subquery computes the average salary, and the outer query returns employees earning strictly more than it."
+  },
+  {
+    "id": 221,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ18",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which SQL query displays departments having more than five employees?",
+    "options": [
+      "SELECT Department, COUNT(*) FROM Employee WHERE COUNT(*) > 5 GROUP BY Department;",
+      "SELECT Department, COUNT(*) FROM Employee GROUP BY Department HAVING COUNT(*) > 5;",
+      "SELECT Department FROM Employee HAVING COUNT(*) > 5;",
+      "SELECT Department, COUNT(*) FROM Employee ORDER BY COUNT(*) > 5;"
+    ],
+    "answer": 1,
+    "explanation": "Aggregate conditions like COUNT(*) > 5 must be placed in HAVING after GROUP BY, not WHERE."
+  },
+  {
+    "id": 222,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ19",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "In the relational model, which of the following correctly represents the concepts of Domain, Tuple and Relation?",
+    "options": [
+      "Domain = Row, Tuple = Column, Relation = Database",
+      "Domain = Set of permitted values, Tuple = Row, Relation = Table",
+      "Domain = Table, Tuple = Database, Relation = Column",
+      "Domain = Primary Key, Tuple = Foreign Key, Relation = Schema"
+    ],
+    "answer": 1,
+    "explanation": "Domain = allowed attribute values, Tuple = a row, Relation = a table."
+  },
+  {
+    "id": 223,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ20",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Consider <code>STUDENT(Student_ID, Name, Email, Department_ID)</code>. If both <code>Student_ID</code> and <code>Email</code> uniquely identify every student, which statement is correct?",
+    "options": [
+      "Both are candidate keys.",
+      "Both are foreign keys.",
+      "Name is necessarily a primary key.",
+      "Department_ID must be a candidate key."
+    ],
+    "answer": 0,
+    "explanation": "Every minimal attribute (or set of attributes) that uniquely identifies rows is a candidate key."
+  },
+  {
+    "id": 224,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ21",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which statement correctly differentiates B-tree indexing from Hash indexing?",
+    "options": [
+      "B-tree supports efficient range searches, while Hash indexing is generally efficient for equality searches.",
+      "Hash indexing is always better for range searches.",
+      "B-tree cannot support ordered searching.",
+      "Both indexing techniques are used only for duplicate removal."
+    ],
+    "answer": 0,
+    "explanation": "B-trees maintain sorted order for range queries (<, >, BETWEEN), while hash indexes excel at exact equality lookups (=)."
+  },
+  {
+    "id": 225,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ22",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "What will be the output of <code>CALL TestProc();</code>?<pre class=\"mcq-code\">CREATE PROCEDURE TestProc()\nBEGIN\n  DECLARE total INT DEFAULT 10;\n  SET total = total + 5;\n  SELECT total;\nEND;</pre>",
+    "options": [
+      "5",
+      "10",
+      "15",
+      "NULL"
+    ],
+    "answer": 2,
+    "explanation": "total starts at 10, gets incremented by 5 to 15, and is returned by SELECT total."
+  },
+  {
+    "id": 226,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ23",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Consider:<pre class=\"mcq-code\">DECLARE student_cursor CURSOR FOR SELECT Student_ID FROM Students;</pre>Which statement is commonly used with a cursor to handle when no more rows are available?",
+    "options": [
+      "DECLARE CONTINUE HANDLER FOR NOT FOUND",
+      "DECLARE PRIMARY KEY HANDLER",
+      "DECLARE EXIT CURSOR",
+      "DECLARE END HANDLER FOR FOUND"
+    ],
+    "answer": 0,
+    "explanation": "MySQL cursors use DECLARE CONTINUE HANDLER FOR NOT FOUND to detect the end of the result set."
+  },
+  {
+    "id": 227,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ24",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which option correctly describes the SQL set operations and DCL commands?",
+    "options": [
+      "UNION combines results, INTERSECT returns common rows, and GRANT provides privileges.",
+      "UNION deletes records, INTERSECT modifies records, and GRANT creates tables.",
+      "MINUS combines all rows including duplicates, and REVOKE provides permissions.",
+      "UNION and INTERSECT are used only for updating records."
+    ],
+    "answer": 0,
+    "explanation": "UNION combines distinct rows, INTERSECT returns common rows, and GRANT assigns privileges."
+  },
+  {
+    "id": 228,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ25",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "T1 holds an exclusive lock on Resource A and requests Resource B. T2 holds an exclusive lock on Resource B and requests Resource A. Which statement correctly describes the situation?",
+    "options": [
+      "Both transactions can proceed without waiting.",
+      "A deadlock can occur because each transaction is waiting for a resource held by the other.",
+      "Shared locks automatically resolve the situation.",
+      "Both transactions must commit immediately."
+    ],
+    "answer": 1,
+    "explanation": "This circular wait between T1 and T2 is the classic definition of a deadlock."
+  },
+  {
+    "id": 229,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ26",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which statement correctly differentiates a stored function from a stored procedure in MySQL?",
+    "options": [
+      "A stored function must return a value using RETURN, whereas a procedure does not require a RETURN value.",
+      "A function cannot accept input parameters.",
+      "A procedure must always return exactly one scalar value.",
+      "Functions cannot contain SQL statements."
+    ],
+    "answer": 0,
+    "explanation": "A stored function must return a value with RETURN; a stored procedure does not have to return a value."
+  },
+  {
+    "id": 230,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ27",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Which constraint ensures that a foreign key value must either be NULL or match an existing primary key value of the referenced relation?",
+    "options": [
+      "Domain constraint",
+      "Entity integrity constraint",
+      "Referential integrity constraint",
+      "Key constraint"
+    ],
+    "answer": 2,
+    "explanation": "Referential integrity ensures every non-NULL foreign key value references an existing row in the parent table."
+  },
+  {
+    "id": 231,
+    "section": "Set 6 ETE",
+    "type": "mcq",
+    "title": "Set 6 MCQ28",
+    "category": "MCQ",
+    "difficulty": "Easy",
+    "statement": "Consider these statements about MySQL 8.0:<br>1. UNION combines results and removes duplicates by default.<br>2. INTERSECT returns common rows.<br>3. MINUS is directly supported as a MySQL set operator.<br>4. MySQL can simulate FULL OUTER JOIN using LEFT JOIN, RIGHT JOIN and UNION.<br>Which option is correct for MySQL 8.0.31 and later?",
+    "options": [
+      "Only statements 1 and 2",
+      "Statements 1, 2 and 4",
+      "Statements 1, 3 and 4",
+      "All four statements"
+    ],
+    "answer": 1,
+    "explanation": "MySQL 8.0.31 added INTERSECT and EXCEPT (not MINUS), so statements 1, 2, and 4 are true."
+  },
+  {
+    "title": "Set 6 Q1 (Aggregate Calculations)",
+    "category": "Aggregates",
+    "difficulty": "Easy",
+    "statement": "Perform the following operations on the <code>PRODUCT</code> table:<br>\u2022 Group products based on their <code>Category</code>.<br>\u2022 Calculate total stock quantity and average price for each category.<br>\u2022 Display only categories whose average price is greater than <code>5000</code>.<br>\u2022 Sort by <code>Category</code> ascending.<table class=\"clean-table\" style=\"margin:10px 0\"><thead><tr><th>Product_ID</th><th>Product_Name</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead><tbody><tr><td>P101</td><td>Laptop</td><td>Electronics</td><td>55000</td><td>10</td></tr><tr><td>P102</td><td>Mouse</td><td>Accessories</td><td>500</td><td>50</td></tr><tr><td>P103</td><td>Keyboard</td><td>Accessories</td><td>1200</td><td>30</td></tr><tr><td>P104</td><td>Study Desk</td><td>Furniture</td><td>8000</td><td>15</td></tr><tr><td>P105</td><td>Office Chair</td><td>Furniture</td><td>6000</td><td>20</td></tr><tr><td>P106</td><td>Monitor</td><td>Electronics</td><td>18000</td><td>12</td></tr></tbody></table>",
+    "schema_display": "Table: PRODUCT(Product_ID, Product_Name, Category, Price, Stock)",
+    "setup_sql": "DROP TABLE IF EXISTS PRODUCT;\nCREATE TABLE PRODUCT (Product_ID VARCHAR(20) PRIMARY KEY, Product_Name VARCHAR(100), Category VARCHAR(100), Price DECIMAL(12,2), Stock INT);\nINSERT INTO PRODUCT VALUES ('P101','Laptop','Electronics',55000,10), ('P102','Mouse','Accessories',500,50), ('P103','Keyboard','Accessories',1200,30), ('P104','Study Desk','Furniture',8000,15), ('P105','Office Chair','Furniture',6000,20), ('P106','Monitor','Electronics',18000,12);",
+    "verify_sql": "",
+    "hint": "GROUP BY Category HAVING AVG(Price) > 5000 ORDER BY Category ASC;",
+    "solution": "SELECT Category, SUM(Stock) AS Total_Stock, ROUND(AVG(Price), 2) AS Average_Price\nFROM PRODUCT\nGROUP BY Category\nHAVING AVG(Price) > 5000\nORDER BY Category ASC;",
+    "id": 232,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q2 (Experience-Based Bonus)",
+    "category": "DQL",
+    "difficulty": "Medium",
+    "statement": "Write an SQL query on <code>Employees</code> to display:<br>\u2022 <code>Employee_ID</code>, <code>Employee_Name</code>, <code>Department</code>, <code>Joining_Date</code><br>\u2022 Total experience in completed years as of <code>2026-12-17</code> (using <code>TIMESTAMPDIFF(YEAR, Joining_Date, '2026-12-17')</code>)<br>\u2022 Annual Salary (<code>Monthly_Salary * 12</code>)<br>\u2022 Annual Bonus (10% if >=5 years, else 5%)<br>\u2022 Salary Category (<code>&gt;=55000</code> High, <code>&gt;=40000</code> Medium, else Entry Level)<br>Sort by experience DESC, then <code>Employee_ID</code> ASC.",
+    "schema_display": "Table: Employees(Employee_ID, Employee_Name, Department, Joining_Date, Monthly_Salary)",
+    "setup_sql": "DROP TABLE IF EXISTS Employees;\nCREATE TABLE Employees (Employee_ID INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(30), Joining_Date DATE, Monthly_Salary DECIMAL(10,2));\nINSERT INTO Employees VALUES (101,'Amit Sharma','IT','2019-04-10',50000), (102,'Neha Verma','HR','2022-08-15',42000), (103,'Rahul Singh','Finance','2024-01-20',60000), (104,'Priya Gupta','Marketing','2021-12-17',55000), (105,'Karan Mehta','IT','2025-06-01',35000);",
+    "verify_sql": "",
+    "hint": "Use TIMESTAMPDIFF(YEAR, Joining_Date, '2026-12-17') and CASE expressions.",
+    "solution": "SELECT Employee_ID, Employee_Name, Department, Joining_Date,\n    TIMESTAMPDIFF(YEAR, Joining_Date, '2026-12-17') AS Experience_Years,\n    Monthly_Salary * 12 AS Annual_Salary,\n    ROUND(Monthly_Salary * 12 * IF(TIMESTAMPDIFF(YEAR, Joining_Date, '2026-12-17') >= 5, 0.10, 0.05), 2) AS Annual_Bonus,\n    CASE\n        WHEN Monthly_Salary >= 55000 THEN 'High'\n        WHEN Monthly_Salary >= 40000 THEN 'Medium'\n        ELSE 'Entry Level'\n    END AS Salary_Category\nFROM Employees\nORDER BY Experience_Years DESC, Employee_ID ASC;",
+    "id": 233,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q3 (Products Never Ordered)",
+    "category": "Subqueries",
+    "difficulty": "Easy",
+    "statement": "Write a MySQL query to retrieve products from <code>Products</code> that have never been ordered in <code>Orders</code>. Display <code>Product_ID, Product_Name, Category, Price</code> sorted by <code>Product_ID</code> ASC.",
+    "schema_display": "Tables: Products(Product_ID, Product_Name, Category, Price), Orders(Order_ID, Product_ID, Quantity, Order_Date)",
+    "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Products;\nCREATE TABLE Products (Product_ID INT PRIMARY KEY, Product_Name VARCHAR(50), Category VARCHAR(30), Price DECIMAL(10,2));\nCREATE TABLE Orders (Order_ID INT PRIMARY KEY, Product_ID INT, Quantity INT, Order_Date DATE, FOREIGN KEY (Product_ID) REFERENCES Products(Product_ID));\nINSERT INTO Products VALUES (101,'Laptop','Electronics',55000), (102,'Keyboard','Accessories',1500), (103,'Mouse','Accessories',800), (104,'Monitor','Electronics',12000), (105,'Printer','Electronics',18000), (106,'Office Chair','Furniture',7500), (107,'Study Table','Furniture',9000);\nINSERT INTO Orders VALUES (201,101,2,'2026-11-10'), (202,102,5,'2026-11-12'), (203,104,1,'2026-11-15'), (204,101,1,'2026-11-18'), (205,106,3,'2026-11-20');",
+    "verify_sql": "",
+    "hint": "WHERE Product_ID NOT IN (SELECT Product_ID FROM Orders)",
+    "solution": "SELECT Product_ID, Product_Name, Category, Price\nFROM Products\nWHERE Product_ID NOT IN (SELECT Product_ID FROM Orders)\nORDER BY Product_ID ASC;",
+    "id": 234,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q4 (Stock Replenishment Analysis)",
+    "category": "Subqueries",
+    "difficulty": "Hard",
+    "statement": "Display products whose <code>Current_Stock</code> is below their category's average stock. Show <code>Product_ID, Product_Name, Category, Current_Stock, Avg_Category_Stock</code>, and <code>Stock_Status</code> (<code>'Critical'</code> if &lt; 50% of category avg, else <code>'Low'</code>). Sort by <code>Current_Stock</code> ASC.",
+    "schema_display": "Table: Products(Product_ID, Product_Name, Category, Current_Stock)",
+    "setup_sql": "DROP TABLE IF EXISTS Products;\nCREATE TABLE Products (Product_ID INT PRIMARY KEY, Product_Name VARCHAR(100), Category VARCHAR(50), Current_Stock INT);\nINSERT INTO Products VALUES (101,'Laptop','Electronics',20), (102,'Keyboard','Electronics',80), (103,'Mouse','Electronics',40), (104,'Monitor','Electronics',60), (105,'Office Chair','Furniture',15), (106,'Study Table','Furniture',50), (107,'Bookshelf','Furniture',30), (108,'Sofa','Furniture',80), (109,'Notebook','Stationery',100), (110,'Pen','Stationery',40), (111,'Marker','Stationery',60), (112,'File','Stationery',20);",
+    "verify_sql": "",
+    "hint": "Join Products p with a subquery computing AVG(Current_Stock) per Category.",
+    "solution": "SELECT p.Product_ID, p.Product_Name, p.Category, p.Current_Stock,\n    ROUND(c.avg_stock, 2) AS Avg_Category_Stock,\n    CASE\n        WHEN p.Current_Stock < 0.5 * c.avg_stock THEN 'Critical'\n        WHEN p.Current_Stock < c.avg_stock THEN 'Low'\n        ELSE 'Sufficient'\n    END AS Stock_Status\nFROM Products p\nINNER JOIN (\n    SELECT Category, AVG(Current_Stock) AS avg_stock FROM Products GROUP BY Category\n) c ON p.Category = c.Category\nWHERE p.Current_Stock < c.avg_stock\nORDER BY p.Current_Stock ASC;",
+    "id": 235,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q5 (Employees Without Claims)",
+    "category": "Subqueries",
+    "difficulty": "Easy",
+    "statement": "Display <code>Employee_ID, Employee_Name, Department, Salary</code> of employees who have never submitted any expense claim. Sort by <code>Employee_ID</code> ASC.",
+    "schema_display": "Tables: Employees(Employee_ID, Employee_Name, Department, Salary), Expense_Claims(Claim_ID, Employee_ID, Claim_Amount, Claim_Date, Claim_Status)",
+    "setup_sql": "DROP TABLE IF EXISTS Expense_Claims;\nDROP TABLE IF EXISTS Employees;\nCREATE TABLE Employees (Employee_ID INT PRIMARY KEY, Employee_Name VARCHAR(50), Department VARCHAR(30), Salary DECIMAL(10,2));\nCREATE TABLE Expense_Claims (Claim_ID INT PRIMARY KEY, Employee_ID INT, Claim_Amount DECIMAL(10,2), Claim_Date DATE, Claim_Status VARCHAR(20), FOREIGN KEY (Employee_ID) REFERENCES Employees(Employee_ID));\nINSERT INTO Employees VALUES (101,'Amit Sharma','IT',50000), (102,'Neha Verma','HR',45000), (103,'Rahul Singh','Finance',60000), (104,'Priya Gupta','IT',55000), (105,'Karan Mehta','Sales',40000), (106,'Simran Kaur','HR',48000);\nINSERT INTO Expense_Claims VALUES (1,101,2500,'2026-11-10','Approved'), (2,102,1500,'2026-11-12','Pending'), (3,104,3000,'2026-11-15','Rejected'), (4,101,1200,'2026-11-20','Approved'), (5,106,1800,'2026-11-25','Pending');",
+    "verify_sql": "",
+    "hint": "WHERE Employee_ID NOT IN (SELECT Employee_ID FROM Expense_Claims)",
+    "solution": "SELECT Employee_ID, Employee_Name, Department, Salary\nFROM Employees\nWHERE Employee_ID NOT IN (SELECT Employee_ID FROM Expense_Claims)\nORDER BY Employee_ID ASC;",
+    "id": 236,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q6 (Library Overdue Fine Report)",
+    "category": "Joins",
+    "difficulty": "Medium",
+    "statement": "Display <code>Member_Name, Book_Title, Issue_Date, Due_Date, Overdue_Days, Fine_Amount</code> (&#8377;5 per overdue day) for unreturned books (<code>Return_Date IS NULL</code>) past due as of <code>2026-12-17</code>. Sort by <code>Overdue_Days</code> DESC.",
+    "schema_display": "Tables: Members(Member_ID, Member_Name), BookLoans(Loan_ID, Member_ID, Book_Title, Issue_Date, Due_Date, Return_Date)",
+    "setup_sql": "DROP TABLE IF EXISTS BookLoans;\nDROP TABLE IF EXISTS Members;\nCREATE TABLE Members (Member_ID INT PRIMARY KEY, Member_Name VARCHAR(50));\nCREATE TABLE BookLoans (Loan_ID INT PRIMARY KEY, Member_ID INT, Book_Title VARCHAR(100), Issue_Date DATE, Due_Date DATE, Return_Date DATE, FOREIGN KEY (Member_ID) REFERENCES Members(Member_ID));\nINSERT INTO Members VALUES (101,'Amit'), (102,'Neha'), (103,'Rahul'), (104,'Priya'), (105,'Karan');\nINSERT INTO BookLoans VALUES (1,101,'Database Systems','2026-11-20','2026-12-01',NULL), (2,102,'Operating Systems','2026-12-01','2026-12-10',NULL), (3,103,'Computer Networks','2026-12-05','2026-12-25',NULL), (4,104,'Python Programming','2026-11-15','2026-11-25','2026-12-05'), (5,105,'Data Structures','2026-11-25','2026-12-05',NULL);",
+    "verify_sql": "",
+    "hint": "DATEDIFF('2026-12-17', b.Due_Date) AS Overdue_Days WHERE b.Return_Date IS NULL AND b.Due_Date < '2026-12-17'",
+    "solution": "SELECT m.Member_Name, b.Book_Title, b.Issue_Date, b.Due_Date,\n    DATEDIFF('2026-12-17', b.Due_Date) AS Overdue_Days,\n    DATEDIFF('2026-12-17', b.Due_Date) * 5 AS Fine_Amount\nFROM BookLoans b\nINNER JOIN Members m ON b.Member_ID = m.Member_ID\nWHERE b.Return_Date IS NULL AND b.Due_Date < '2026-12-17'\nORDER BY Overdue_Days DESC;",
+    "id": 237,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q7 (Account Balance Comparison)",
+    "category": "Subqueries",
+    "difficulty": "Medium",
+    "statement": "Display <code>Customer_ID, Customer_Name, Account_No, Account_Type, Balance, Avg_Type_Balance</code> for accounts whose balance is greater than the average balance of their own account type. Sort by <code>Account_Type</code> ASC, <code>Balance</code> DESC.",
+    "schema_display": "Tables: Customers(Customer_ID, Customer_Name), Accounts(Account_No, Customer_ID, Account_Type, Balance)",
+    "setup_sql": "DROP TABLE IF EXISTS Accounts;\nDROP TABLE IF EXISTS Customers;\nCREATE TABLE Customers (Customer_ID INT PRIMARY KEY, Customer_Name VARCHAR(50));\nCREATE TABLE Accounts (Account_No VARCHAR(10) PRIMARY KEY, Customer_ID INT, Account_Type VARCHAR(20), Balance DECIMAL(10,2), FOREIGN KEY (Customer_ID) REFERENCES Customers(Customer_ID));\nINSERT INTO Customers VALUES (101,'Amit Sharma'), (102,'Neha Verma'), (103,'Rahul Singh'), (104,'Priya Gupta'), (105,'Karan Mehta'), (106,'Simran Kaur'), (107,'Rohit Jain'), (108,'Pooja Sharma');\nINSERT INTO Accounts VALUES ('A101',101,'Savings',50000), ('A102',102,'Savings',30000), ('A103',103,'Savings',70000), ('A104',104,'Savings',90000), ('A105',105,'Current',120000), ('A106',106,'Current',80000), ('A107',107,'Current',100000), ('A108',108,'Current',160000);",
+    "verify_sql": "",
+    "hint": "Join Customers, Accounts, and a subquery computing AVG(Balance) grouped by Account_Type.",
+    "solution": "SELECT c.Customer_ID, c.Customer_Name, a.Account_No, a.Account_Type, a.Balance,\n    ROUND(t.avg_bal, 2) AS Avg_Type_Balance\nFROM Accounts a\nINNER JOIN Customers c ON a.Customer_ID = c.Customer_ID\nINNER JOIN (\n    SELECT Account_Type, AVG(Balance) AS avg_bal FROM Accounts GROUP BY Account_Type\n) t ON a.Account_Type = t.Account_Type\nWHERE a.Balance > t.avg_bal\nORDER BY a.Account_Type ASC, a.Balance DESC;",
+    "id": 238,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q8 (Combining Result Sets)",
+    "category": "Set Operations",
+    "difficulty": "Medium",
+    "statement": "Using <code>ONLINE_CUSTOMERS</code> and <code>STORE_CUSTOMERS</code>, display <code>Result_Type</code> and <code>Customer_ID</code> combining:<br>\u2022 Common customers (<code>'Common'</code>)<br>\u2022 All unique customers (<code>'All_Unique'</code>)<br>\u2022 Only in ONLINE_CUSTOMERS (<code>'Only_Online'</code>)<br>Combine all three using <code>UNION ALL</code> and sort by <code>Result_Type, Customer_ID</code> ASC.<table class=\"clean-table\" style=\"margin:10px 0\"><thead><tr><th>ONLINE_CUSTOMERS</th><th>STORE_CUSTOMERS</th></tr></thead><tbody><tr><td>C101</td><td>C102</td></tr><tr><td>C102</td><td>C103</td></tr><tr><td>C103</td><td>C104</td></tr></tbody></table>",
+    "schema_display": "Tables: ONLINE_CUSTOMERS(Customer_ID), STORE_CUSTOMERS(Customer_ID)",
+    "setup_sql": "DROP TABLE IF EXISTS ONLINE_CUSTOMERS;\nDROP TABLE IF EXISTS STORE_CUSTOMERS;\nCREATE TABLE ONLINE_CUSTOMERS (Customer_ID VARCHAR(20) PRIMARY KEY);\nCREATE TABLE STORE_CUSTOMERS (Customer_ID VARCHAR(20) PRIMARY KEY);\nINSERT INTO ONLINE_CUSTOMERS VALUES ('C101'), ('C102'), ('C103');\nINSERT INTO STORE_CUSTOMERS VALUES ('C102'), ('C103'), ('C104');",
+    "verify_sql": "",
+    "hint": "Combine the three SELECT queries with UNION ALL and ORDER BY Result_Type, Customer_ID.",
+    "solution": "SELECT 'All_Unique' AS Result_Type, Customer_ID FROM (\n    SELECT Customer_ID FROM ONLINE_CUSTOMERS\n    UNION\n    SELECT Customer_ID FROM STORE_CUSTOMERS\n) u\nUNION ALL\nSELECT 'Common' AS Result_Type, o.Customer_ID\nFROM ONLINE_CUSTOMERS o INNER JOIN STORE_CUSTOMERS s ON o.Customer_ID = s.Customer_ID\nUNION ALL\nSELECT 'Only_Online' AS Result_Type, Customer_ID\nFROM ONLINE_CUSTOMERS\nWHERE Customer_ID NOT IN (SELECT Customer_ID FROM STORE_CUSTOMERS)\nORDER BY Result_Type ASC, Customer_ID ASC;",
+    "id": 239,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q9 (Employee & Manager Hierarchy)",
+    "category": "Joins",
+    "difficulty": "Easy",
+    "statement": "Using a self <code>LEFT JOIN</code> on <code>Employees</code>, display <code>Employee_ID, Employee_Name, Employee_Designation, Manager_Name, Manager_Designation</code>. Show <code>'No Manager'</code> when there is no manager. Sort by <code>Employee_ID</code> ASC.",
+    "schema_display": "Table: Employees(Employee_ID, Employee_Name, Designation, Manager_ID)",
+    "setup_sql": "DROP TABLE IF EXISTS Employees;\nCREATE TABLE Employees (Employee_ID INT PRIMARY KEY, Employee_Name VARCHAR(50), Designation VARCHAR(50), Manager_ID INT);\nINSERT INTO Employees VALUES (101,'Amit Sharma','CEO',NULL), (102,'Neha Verma','HR Manager',101), (103,'Rahul Singh','IT Manager',101), (104,'Priya Gupta','HR Executive',102), (105,'Karan Mehta','Software Developer',103), (106,'Simran Kaur','Software Tester',103), (107,'Rohit Jain','Recruiter',102);",
+    "verify_sql": "",
+    "hint": "LEFT JOIN Employees m ON e.Manager_ID = m.Employee_ID with COALESCE(..., 'No Manager').",
+    "solution": "SELECT e.Employee_ID, e.Employee_Name, e.Designation AS Employee_Designation,\n    COALESCE(m.Employee_Name, 'No Manager') AS Manager_Name,\n    COALESCE(m.Designation, 'No Manager') AS Manager_Designation\nFROM Employees e\nLEFT JOIN Employees m ON e.Manager_ID = m.Employee_ID\nORDER BY e.Employee_ID ASC;",
+    "id": 240,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q10 (Department Attendance Analysis)",
+    "category": "Aggregates",
+    "difficulty": "Medium",
+    "statement": "Generate a department-wise attendance report showing <code>Department_Name, Total_Records, Present_Days, Absent_Days</code>, and <code>Attendance_Status</code> (<code>'Excellent'</code> for 0 absent, <code>'Average'</code> for 1-2 absent, <code>'Poor'</code> for &gt;2 absent). Sort by <code>Absent_Days</code> DESC.",
+    "schema_display": "Table: Attendance(Attendance_ID, Department_Name, Employee_Name, Attendance_Status)",
+    "setup_sql": "DROP TABLE IF EXISTS Attendance;\nCREATE TABLE Attendance (Attendance_ID INT PRIMARY KEY, Department_Name VARCHAR(50), Employee_Name VARCHAR(50), Attendance_Status VARCHAR(20));\nINSERT INTO Attendance VALUES (1,'IT','Amit','Present'), (2,'IT','Ravi','Absent'), (3,'IT','Neha','Present'), (4,'IT','Karan','Absent'), (5,'HR','Priya','Present'), (6,'HR','Rahul','Present'), (7,'HR','Sneha','Present'), (8,'Sales','Aman','Absent'), (9,'Sales','Rohit','Absent'), (10,'Sales','Pooja','Absent'), (11,'Sales','Nisha','Present'), (12,'Finance','Ankit','Present'), (13,'Finance','Meera','Present');",
+    "verify_sql": "",
+    "hint": "Use SUM(CASE WHEN Attendance_Status = 'Present' THEN 1 ELSE 0 END) and similar for Absent.",
+    "solution": "SELECT Department_Name,\n    COUNT(*) AS Total_Records,\n    SUM(CASE WHEN Attendance_Status = 'Present' THEN 1 ELSE 0 END) AS Present_Days,\n    SUM(CASE WHEN Attendance_Status = 'Absent' THEN 1 ELSE 0 END) AS Absent_Days,\n    CASE\n        WHEN SUM(CASE WHEN Attendance_Status = 'Absent' THEN 1 ELSE 0 END) = 0 THEN 'Excellent'\n        WHEN SUM(CASE WHEN Attendance_Status = 'Absent' THEN 1 ELSE 0 END) <= 2 THEN 'Average'\n        ELSE 'Poor'\n    END AS Attendance_Status\nFROM Attendance\nGROUP BY Department_Name\nORDER BY Absent_Days DESC, Department_Name ASC;",
+    "id": 241,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q11 (Regional Performance Analysis)",
+    "category": "Subqueries",
+    "difficulty": "Hard",
+    "statement": "Identify active delivery partners whose total <code>Completed</code> shipments exceed the average completed shipments handled by all active partners. Display <code>Partner_ID, Partner_Name, Total_Completed_Shipments</code>.<table class=\"clean-table\" style=\"margin:10px 0\"><thead><tr><th>Partner_ID</th><th>Partner_Name</th><th>Region</th><th>Status</th></tr></thead><tbody><tr><td>P101</td><td>Aman</td><td>North</td><td>Active</td></tr><tr><td>P102</td><td>Priya</td><td>West</td><td>Active</td></tr><tr><td>P103</td><td>Rahul</td><td>South</td><td>Active</td></tr><tr><td>P104</td><td>Sneha</td><td>East</td><td>Active</td></tr><tr><td>P105</td><td>Karan</td><td>North</td><td>Inactive</td></tr></tbody></table>",
+    "schema_display": "Tables: DELIVERY_PARTNER(Partner_ID, Partner_Name, Region, Status), SHIPMENT(Shipment_ID, Partner_ID, Shipment_Status)",
+    "setup_sql": "DROP TABLE IF EXISTS SHIPMENT;\nDROP TABLE IF EXISTS DELIVERY_PARTNER;\nCREATE TABLE DELIVERY_PARTNER (Partner_ID VARCHAR(10) PRIMARY KEY, Partner_Name VARCHAR(50), Region VARCHAR(30), Status VARCHAR(20));\nCREATE TABLE SHIPMENT (Shipment_ID VARCHAR(10) PRIMARY KEY, Partner_ID VARCHAR(10), Shipment_Status VARCHAR(20), FOREIGN KEY (Partner_ID) REFERENCES DELIVERY_PARTNER(Partner_ID));\nINSERT INTO DELIVERY_PARTNER VALUES ('P101','Aman','North','Active'), ('P102','Priya','West','Active'), ('P103','Rahul','South','Active'), ('P104','Sneha','East','Active'), ('P105','Karan','North','Inactive');\nINSERT INTO SHIPMENT VALUES ('SH01','P101','Completed'), ('SH02','P101','Completed'), ('SH03','P101','Completed'), ('SH04','P102','Completed'), ('SH05','P102','Completed'), ('SH06','P103','Completed'), ('SH07','P103','Pending'), ('SH08','P104','Completed'), ('SH09','P104','Completed'), ('SH10','P105','Completed');",
+    "verify_sql": "",
+    "hint": "Use HAVING COUNT(s.Shipment_ID) > (SELECT AVG(cnt) FROM (...active partners completed counts...)).",
+    "solution": "SELECT dp.Partner_ID, dp.Partner_Name, COUNT(s.Shipment_ID) AS Total_Completed_Shipments\nFROM DELIVERY_PARTNER dp\nLEFT JOIN SHIPMENT s ON dp.Partner_ID = s.Partner_ID AND s.Shipment_Status = 'Completed'\nWHERE dp.Status = 'Active'\nGROUP BY dp.Partner_ID, dp.Partner_Name\nHAVING COUNT(s.Shipment_ID) > (\n    SELECT AVG(completed_cnt) FROM (\n        SELECT COUNT(s2.Shipment_ID) AS completed_cnt\n        FROM DELIVERY_PARTNER dp2\n        LEFT JOIN SHIPMENT s2 ON dp2.Partner_ID = s2.Partner_ID AND s2.Shipment_Status = 'Completed'\n        WHERE dp2.Status = 'Active'\n        GROUP BY dp2.Partner_ID\n    ) t\n)\nORDER BY dp.Partner_ID;",
+    "id": 242,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q12 (Course Performance & Revenue)",
+    "category": "Aggregates",
+    "difficulty": "Medium",
+    "statement": "Display <code>Course_ID, Course_Name, Total_Students, Average_Score, Total_Fees</code> for courses having at least <code>2</code> enrolled students and an average exam score of <code>70</code> or above. Sort by <code>Average_Score</code> DESC, <code>Course_ID</code> ASC.",
+    "schema_display": "Tables: Students, Courses, Enrollments",
+    "setup_sql": "DROP TABLE IF EXISTS Enrollments;\nDROP TABLE IF EXISTS Courses;\nDROP TABLE IF EXISTS Students;\nCREATE TABLE Students (Student_ID INT PRIMARY KEY, Student_Name VARCHAR(50));\nCREATE TABLE Courses (Course_ID INT PRIMARY KEY, Course_Name VARCHAR(50));\nCREATE TABLE Enrollments (Enrollment_ID INT PRIMARY KEY, Student_ID INT, Course_ID INT, Exam_Score INT, Fee_Paid DECIMAL(10,2), FOREIGN KEY (Student_ID) REFERENCES Students(Student_ID), FOREIGN KEY (Course_ID) REFERENCES Courses(Course_ID));\nINSERT INTO Students VALUES (101,'Amit Sharma'), (102,'Neha Verma'), (103,'Rahul Singh'), (104,'Priya Gupta'), (105,'Karan Mehta');\nINSERT INTO Courses VALUES (201,'Python Programming'), (202,'SQL Development'), (203,'Data Structures'), (204,'Artificial Intelligence');\nINSERT INTO Enrollments VALUES (1,101,201,85,5000), (2,102,201,78,5000), (3,103,201,65,5000), (4,101,202,90,4000), (5,104,202,88,4000), (6,102,203,60,6000), (7,103,203,55,6000), (8,105,204,92,8000);",
+    "verify_sql": "",
+    "hint": "GROUP BY c.Course_ID, c.Course_Name HAVING COUNT(e.Student_ID) >= 2 AND AVG(e.Exam_Score) >= 70",
+    "solution": "SELECT c.Course_ID, c.Course_Name, COUNT(e.Student_ID) AS Total_Students,\n    ROUND(AVG(e.Exam_Score), 2) AS Average_Score, SUM(e.Fee_Paid) AS Total_Fees\nFROM Courses c\nINNER JOIN Enrollments e ON c.Course_ID = e.Course_ID\nGROUP BY c.Course_ID, c.Course_Name\nHAVING COUNT(e.Student_ID) >= 2 AND AVG(e.Exam_Score) >= 70\nORDER BY Average_Score DESC, c.Course_ID ASC;",
+    "id": 243,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q13 (Monthly Transaction Summary)",
+    "category": "Aggregates",
+    "difficulty": "Medium",
+    "statement": "Generate a transaction summary showing <code>Account_No, Total_Deposited, Total_Withdrawn, Net_Balance, Transaction_Count</code> for accounts having at least <code>2</code> transactions. Sort by <code>Net_Balance</code> DESC.",
+    "schema_display": "Tables: Accounts(Account_No, Customer_Name, Account_Type), Transactions(Transaction_ID, Account_No, Transaction_Type, Amount, Transaction_Date)",
+    "setup_sql": "DROP TABLE IF EXISTS Transactions;\nDROP TABLE IF EXISTS Accounts;\nCREATE TABLE Accounts (Account_No VARCHAR(10) PRIMARY KEY, Customer_Name VARCHAR(50), Account_Type VARCHAR(20));\nCREATE TABLE Transactions (Transaction_ID INT PRIMARY KEY, Account_No VARCHAR(10), Transaction_Type VARCHAR(20), Amount DECIMAL(10,2), Transaction_Date DATE, FOREIGN KEY (Account_No) REFERENCES Accounts(Account_No));\nINSERT INTO Accounts VALUES ('A101','Amit Sharma','Savings'), ('A102','Neha Verma','Current'), ('A103','Rahul Singh','Savings'), ('A104','Priya Gupta','Current'), ('A105','Karan Mehta','Savings');\nINSERT INTO Transactions VALUES (1,'A101','Deposit',10000,'2026-11-01'), (2,'A101','Withdrawal',3000,'2026-11-05'), (3,'A101','Deposit',5000,'2026-11-10'), (4,'A102','Deposit',20000,'2026-11-02'), (5,'A102','Withdrawal',8000,'2026-11-08'), (6,'A103','Deposit',15000,'2026-11-03'), (7,'A104','Withdrawal',4000,'2026-11-06'), (8,'A104','Deposit',12000,'2026-11-12'), (9,'A105','Deposit',7000,'2026-11-15');",
+    "verify_sql": "",
+    "hint": "Use conditional SUM with CASE WHEN Transaction_Type = 'Deposit' / 'Withdrawal' and HAVING COUNT(*) >= 2.",
+    "solution": "SELECT Account_No,\n    SUM(CASE WHEN Transaction_Type = 'Deposit' THEN Amount ELSE 0 END) AS Total_Deposited,\n    SUM(CASE WHEN Transaction_Type = 'Withdrawal' THEN Amount ELSE 0 END) AS Total_Withdrawn,\n    SUM(CASE WHEN Transaction_Type = 'Deposit' THEN Amount ELSE -Amount END) AS Net_Balance,\n    COUNT(*) AS Transaction_Count\nFROM Transactions\nGROUP BY Account_No\nHAVING COUNT(*) >= 2\nORDER BY Net_Balance DESC;",
+    "id": 244,
+    "section": "Set 6 ETE",
+    "type": "coding",
+    "starter_code": ""
+  },
+  {
+    "title": "Set 6 Q14 (Customer Purchase Summary)",
+    "category": "Joins",
+    "difficulty": "Medium",
+    "statement": "Display <code>Customer_ID, Customer_Name, City, Total_Orders, Total_Purchase, Avg_Order_Value, Customer_Category</code> (<code>&gt;=20000</code> Premium, <code>&gt;=10000</code> Regular, else Basic). Include customers with no orders (count &amp; total as <code>0</code>). Sort by <code>Total_Purchase</code> DESC, <code>Customer_ID</code> ASC.",
+    "schema_display": "Tables: Customers(Customer_ID, Customer_Name, City), Orders(Order_ID, Customer_ID, Order_Amount, Order_Date)",
+    "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Customers;\nCREATE TABLE Customers (Customer_ID INT PRIMARY KEY, Customer_Name VARCHAR(50), City VARCHAR(30));\nCREATE TABLE Orders (Order_ID INT PRIMARY KEY, Customer_ID INT, Order_Amount DECIMAL(10,2), Order_Date DATE, FOREIGN KEY (Customer_ID) REFERENCES Customers(Customer_ID));\nINSERT INTO Customers VALUES (101,'Amit Sharma','Delhi'), (102,'Neha Verma','Mumbai'), (103,'Rahul Singh','Pune'), (104,'Priya Gupta','Jaipur'), (105,'Karan Mehta','Chennai');\nINSERT INTO Orders VALUES (201,101,12000,'2026-11-10'), (202,101,9000,'2026-11-15'), (203,102,7000,'2026-11-12'), (204,102,5000,'2026-11-20'), (205,103,4000,'2026-11-18'), (206,105,15000,'2026-11-22'), (207,105,8000,'2026-11-25');",
+    "verify_sql": "",
+    "hint": "LEFT JOIN Customers c with Orders o and use COALESCE(SUM(o.Order_Amount), 0).",
+    "solution": "SELECT c.Customer_ID, c.Customer_Name, c.City,\n    COUNT(o.Order_ID) AS Total_Orders,\n    COALESCE(SUM(o.Order_Amount), 0) AS Total_Purchase,\n    ROUND(COALESCE(AVG(o.Order_Amount), 0), 2) AS Avg_Order_Value,\n    CASE\n        WHEN COALESCE(SUM(o.Order_Amount), 0) >= 20000 THEN 'Premium'\n        WHEN COALESCE(SUM(o.Order_Amount), 0) >= 10000 THEN 'Regular'\n        ELSE 'Basic'\n    END AS Customer_Category\nFROM Customers c\nLEFT JOIN Orders o ON c.Customer_ID = o.Customer_ID\nGROUP BY c.Customer_ID, c.Customer_Name, c.City\nORDER BY Total_Purchase DESC, c.Customer_ID ASC;",
+    "id": 245,
+    "section": "Set 6 ETE",
     "type": "coding",
     "starter_code": ""
   }
