@@ -112,6 +112,13 @@ export function normalizeHtmlTables(html) {
     .trim();
 }
 
+export function normalizeHtmlRows(html) {
+  return normalizeHtmlTables(html)
+    .replace(/<TR>\s*(?:<TH>[\s\S]*?<\/TH>\s*)+<\/TR>/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /**
  * Replace whole-word identifier references outside quotes and comments so table/view/routine
  * names match the exact casing stored in MySQL (handles Linux lower_case_table_names=0).

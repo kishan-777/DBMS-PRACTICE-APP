@@ -1,5 +1,5 @@
 import { QUESTIONS } from '../src/data/questions.js';
-import { normalizeHtmlTables, resetAndRun } from './_db.js';
+import { normalizeHtmlRows, normalizeHtmlTables, resetAndRun } from './_db.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -47,7 +47,11 @@ export default async function handler(req, res) {
 
   const normU = normalizeHtmlTables(uRes.stdout);
   const normR = normalizeHtmlTables(rRes.stdout);
-  const passed = normU === normR && normR !== '';
+  const rowsU = normalizeHtmlRows(uRes.stdout);
+  const rowsR = normalizeHtmlRows(rRes.stdout);
+  const passed =
+    (normU === normR && normR !== '') ||
+    (rowsU === rowsR && rowsR !== '');
   const detail = passed ? 'Output matches expected result 100%!' : 'Output does not match expected result. Check Expected vs Your Output.';
   return res.status(200).json({
     ok: true,
