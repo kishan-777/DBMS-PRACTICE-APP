@@ -250,6 +250,25 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     });
   }
 
+  const [notesMap, setNotesMap] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(userStorageKey(ukey, 'notes')) || '{}') || {};
+    } catch {
+      return {};
+    }
+  });
+  const [noteOpen, setNoteOpen] = useState(false);
+
+  function updateNote(qid, text) {
+    setNotesMap((prev) => {
+      const next = { ...prev };
+      if (text && text.trim() !== '') next[String(qid)] = text;
+      else delete next[String(qid)];
+      localStorage.setItem(userStorageKey(ukey, 'notes'), JSON.stringify(next));
+      return next;
+    });
+  }
+
   const [code, setCode] = useState(() => {
     const last = Number(localStorage.getItem(userStorageKey(ukey, 'last_qid')));
     const qid = QUESTIONS.some((q) => q.id === last) ? last : QUESTIONS[0].id;
@@ -1016,6 +1035,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
                   <span className="q-title" title={q.title}>{q.title}</span>
                 </div>
                 <div className="q-badges">
+                  {notesMap[String(q.id)] && <span className="badge-note" title="Has personal note">&#128221;</span>}
                   {flagged.has(q.id) && <span className="badge-flag" title="Flagged for review">&#9873;</span>}
                   {solved.has(q.id) && <span className="badge-solved">&#10003;</span>}
                 </div>
@@ -1045,6 +1065,14 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               >
                 &#9873; {flagged.has(currentQ.id) ? 'Flagged' : 'Flag'}
               </button>
+              <button
+                type="button"
+                className={`note-btn ${notesMap[String(currentQ.id)] ? 'has-note' : ''} ${noteOpen ? 'is-open' : ''}`}
+                onClick={() => setNoteOpen((o) => !o)}
+                title={notesMap[String(currentQ.id)] ? 'View / edit note for this question' : 'Add a note for this question'}
+              >
+                &#128221; {notesMap[String(currentQ.id)] ? 'Notes •' : 'Notes'}
+              </button>
             </div>
             <button
               className="btn-expand hide-sm"
@@ -1054,6 +1082,39 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               {questionWidth > 54 ? '⤡ Restore' : '⤢ Expand'}
             </button>
           </div>
+
+          {noteOpen && (
+            <div className="note-box">
+              <div className="note-box-head">
+                <span>My Note &mdash; Question {displayNumMap.get(currentQ.id)}</span>
+                <div className="note-box-actions">
+                  {notesMap[String(currentQ.id)] && (
+                    <button
+                      type="button"
+                      className="note-action-btn"
+                      onClick={() => updateNote(currentQ.id, '')}
+                    >
+                      Clear
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="note-action-btn"
+                    onClick={() => setNoteOpen(false)}
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+              <textarea
+                className="note-textarea"
+                rows={4}
+                value={notesMap[String(currentQ.id)] || ''}
+                onChange={(e) => updateNote(currentQ.id, e.target.value)}
+                placeholder="Write important logic, syntax tips, or edge cases to remember for this question..."
+              />
+            </div>
+          )}
 
           <div className="statement" dangerouslySetInnerHTML={{ __html: currentQ.statement }} />
 

@@ -247,6 +247,7 @@ header {
 .q-item.solved .q-num { background: var(--green-bg); color: var(--pass-text); border-color: var(--green); }
 .q-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .badge-flag { color: var(--warn-text); font-size: 13px; line-height: 1; }
+.badge-note { font-size: 11px; line-height: 1; opacity: 0.9; }
 .badge-solved { color: var(--green); font-weight: 700; font-size: 13px; }
 
 .question-pane {
@@ -276,6 +277,34 @@ header {
 }
 .flag-btn:hover { border-color: var(--warn-text); color: var(--warn-text); }
 .flag-btn.flagged { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-text); }
+.note-btn {
+  background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border);
+  font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 10px; white-space: nowrap;
+  cursor: pointer; transition: all 0.15s ease;
+}
+.note-btn:hover, .note-btn.is-open { border-color: var(--accent); color: var(--accent); }
+.note-btn.has-note { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+.note-box {
+  border: 1px solid var(--accent-border); border-radius: 10px; background: var(--panel-alt);
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+}
+.note-box-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 700; color: var(--accent);
+}
+.note-box-actions { display: flex; align-items: center; gap: 6px; }
+.note-action-btn {
+  background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 6px; font-size: 11px; font-weight: 600; padding: 2px 8px; cursor: pointer;
+}
+.note-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+.note-textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 76px;
+  border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px;
+  background: var(--code-bg); color: var(--code-fg);
+  font-family: inherit; font-size: 12.5px; line-height: 1.5; outline: none;
+}
+.note-textarea:focus { border-color: var(--accent); }
 .statement { font-size: 14px; line-height: 1.65; color: var(--text-body); }
 .statement code { background: var(--panel-alt); color: var(--accent); padding: 1px 6px; border-radius: 4px; font-family: 'Cascadia Code', Consolas, monospace; font-size: 12.5px; border: 1px solid var(--border); }
 .box { border: 1px solid var(--border); border-radius: 10px; background: var(--panel-alt); padding: 12px 14px; }
