@@ -255,6 +255,13 @@ header {
 .q-item.solved .q-num { background: var(--green-bg); color: var(--pass-text); border-color: var(--green); }
 .q-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .badge-flag { color: var(--warn-text); font-size: 13px; line-height: 1; }
+.star-imp { color: #f5b301; font-size: 13px; }
+.tp-pre {
+  background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 10px; font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 11.5px; overflow-x: auto; white-space: pre; margin: 8px 0;
+}
+.footer-sql-box { border-top: 1px solid var(--border); }
 .badge-note { font-size: 11px; line-height: 1; opacity: 0.9; }
 .badge-solved { color: var(--green); font-weight: 700; font-size: 13px; }
 

@@ -272,11 +272,17 @@ export async function resetAndRun(setupSql, userSql, postSql) {
       }
     };
 
+    let inheritedDelim = '';
     if (setupSql && setupSql.trim()) {
+      const dm = [...setupSql.matchAll(/^\s*DELIMITER\s+(\S+)\s*$/gim)].pop();
+      if (dm && dm[1] !== ';') inheritedDelim = dm[1];
       await runStatements(splitSqlStatements(setupSql.trim()));
     }
 
-    const norm = normalizeUserSql(userSql);
+    let norm = normalizeUserSql(userSql);
+    if (norm && inheritedDelim && !/^\s*DELIMITER\b/im.test(norm)) {
+      norm = `DELIMITER ${inheritedDelim}\n${norm}\nDELIMITER ;\n`;
+    }
     if (norm) {
       const setupNames = await getDbObjectNames(conn);
       const userDeclared = collectDeclaredObjectNames(norm);

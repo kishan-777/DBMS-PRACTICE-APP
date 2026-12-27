@@ -30,7 +30,28 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, passed: allPassed, cases, your_html: '', expected_html: '' });
   }
 
-  const verify = q.verify_sql || '';
+  const verify = q.footer_sql || q.verify_sql || '';
+  if (!q.solution || !q.solution.trim()) {
+    const uRes = await resetAndRun(q.setup_sql, code, verify);
+    if (!uRes.ok) {
+      return res.status(200).json({
+        ok: false,
+        passed: false,
+        error: uRes.stderr,
+        cases: [{ name: 'TestPad Execution', passed: false, detail: uRes.stderr }],
+        your_html: uRes.stdout,
+        expected_html: '',
+      });
+    }
+    return res.status(200).json({
+      ok: true,
+      passed: true,
+      cases: [{ name: 'TestPad Execution', passed: true, detail: 'Executed cleanly on MySQL 8.0! Verify the output table in Console.' }],
+      your_html: uRes.stdout,
+      expected_html: uRes.stdout,
+    });
+  }
+
   const uRes = await resetAndRun(q.setup_sql, code, verify);
   const rRes = await resetAndRun(q.setup_sql, q.solution, verify);
 

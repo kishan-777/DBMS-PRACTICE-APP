@@ -468,7 +468,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       return sortBySetAndNum(QUESTIONS.filter((q) => q.type === 'mcq'));
     }
     if (activeSection === IMPORTANT_SECTION) {
-      return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || flagged.has(q.id)));
+      return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || q.important || flagged.has(q.id)));
     }
     return QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === activeSection);
   }, [activeSection, flagged, displayNumMap]);
@@ -481,7 +481,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         return (displayNumMap.get(a.id) || 0) - (displayNumMap.get(b.id) || 0);
       });
     if (sec === ALL_MCQS_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => q.type === 'mcq'));
-    if (sec === IMPORTANT_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || flagged.has(q.id)));
+    if (sec === IMPORTANT_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || q.important || flagged.has(q.id)));
     return QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === sec);
   }
 
@@ -962,9 +962,20 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               value={activeSection}
               onChange={(e) => handleSectionChange(e.target.value, true)}
             >
-              {ALL_SECTION_OPTIONS.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
+              <optgroup label="ETE Sets">
+                {SECTIONS.filter((s) => !s.startsWith('TestPad')).map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </optgroup>
+              <optgroup label="TestPad Assignments">
+                {SECTIONS.filter((s) => s.startsWith('TestPad')).map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </optgroup>
+              <optgroup label="Revision">
+                <option value={IMPORTANT_SECTION}>{IMPORTANT_SECTION}</option>
+                <option value={ALL_MCQS_SECTION}>{ALL_MCQS_SECTION}</option>
+              </optgroup>
             </select>
           </div>
           <img src="/queryquest-hero.jpg" alt="QueryQuest" className="brand-logo" />
@@ -1062,9 +1073,20 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               value={activeSection}
               onChange={(e) => handleSectionChange(e.target.value, false)}
             >
-              {ALL_SECTION_OPTIONS.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
+              <optgroup label="ETE Sets">
+                {SECTIONS.filter((s) => !s.startsWith('TestPad')).map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </optgroup>
+              <optgroup label="TestPad Assignments">
+                {SECTIONS.filter((s) => s.startsWith('TestPad')).map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </optgroup>
+              <optgroup label="Revision">
+                <option value={IMPORTANT_SECTION}>{IMPORTANT_SECTION}</option>
+                <option value={ALL_MCQS_SECTION}>{ALL_MCQS_SECTION}</option>
+              </optgroup>
             </select>
           </div>
           <div className="filters">
@@ -1091,7 +1113,12 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
                       ? `${shortSetLabel(q.section)}·Q${displayNumMap.get(q.id)}`
                       : displayNumMap.get(q.id)}
                   </span>
-                  <span className="q-title" title={q.title}>{q.title}</span>
+                  <span className="q-title" title={q.title}>
+                    {(q.important || IMPORTANT_IDS.has(q.id)) && (
+                      <span className="star-imp" title="Important Question">&#9733; </span>
+                    )}
+                    {q.title}
+                  </span>
                 </div>
                 <div className="q-badges">
                   {notesMap[String(q.id)] && <span className="badge-note" title="Has personal note">&#128221;</span>}
@@ -1109,7 +1136,12 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         >
           <div className="q-header">
             <div className="q-header-left">
-              <h2>{displayNumMap.get(currentQ.id)}. {currentQ.title}</h2>
+              <h2>
+                {(currentQ.important || IMPORTANT_IDS.has(currentQ.id)) && (
+                  <span className="star-imp" title="Important Question">&#9733; </span>
+                )}
+                {displayNumMap.get(currentQ.id)}. {currentQ.title}
+              </h2>
               <span className={`pill ${currentQ.difficulty}`}>{currentQ.difficulty}</span>
               {solved.has(currentQ.id) && (
                 <span className="solved-header-badge" title="Question Completed">
@@ -1388,7 +1420,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
           {currentQ.setup_sql && currentQ.setup_sql.trim() && (
             <div className="setup-sql-box">
               <div className="setup-sql-head" onClick={() => setShowSetupSql((v) => !v)}>
-                <span>Pre-loaded Table Setup SQL (Read-Only)</span>
+                <span>{currentQ.footer_sql ? 'Head SQL (Pre-loaded, Read-Only)' : 'Pre-loaded Table Setup SQL (Read-Only)'}</span>
                 <span className="muted">{showSetupSql ? 'Hide' : 'Show'}</span>
               </div>
               {showSetupSql && <pre className="setup-sql-pre">{currentQ.setup_sql.trim()}</pre>}
@@ -1404,6 +1436,16 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             onKeyDown={handleKeyDown}
             placeholder="Write your MySQL query here..."
           />
+
+          {currentQ.footer_sql && currentQ.footer_sql.trim() && (
+            <div className="setup-sql-box footer-sql-box">
+              <div className="setup-sql-head" onClick={() => setShowSetupSql((v) => !v)}>
+                <span>Footer SQL (Auto-run After Your Code, Read-Only)</span>
+                <span className="muted">{showSetupSql ? 'Hide' : 'Show'}</span>
+              </div>
+              {showSetupSql && <pre className="setup-sql-pre">{currentQ.footer_sql.trim()}</pre>}
+            </div>
+          )}
 
           <div
             className="resizer-h"
