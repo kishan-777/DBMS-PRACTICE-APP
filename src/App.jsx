@@ -203,7 +203,12 @@ export default function App() {
 
 function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   const ukey = user.email;
-  const [activeSection, setActiveSection] = useState(SECTIONS[0] || 'Set 1 ETE');
+  const [activeSection, setActiveSection] = useState(() => {
+    const last = Number(localStorage.getItem(userStorageKey(ukey, 'last_qid')));
+    const q = QUESTIONS.find((x) => x.id === last);
+    if (q && q.section && SECTIONS.includes(q.section)) return q.section;
+    return SECTIONS[0] || 'Set 1 ETE';
+  });
   const [activeCategory, setActiveCategory] = useState('All');
   const [mcqChoice, setMcqChoice] = useState(null);
   const [mcqResult, setMcqResult] = useState(null);
@@ -482,6 +487,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         const activeQ = QUESTIONS.find((x) => x.id === activeQid) || QUESTIONS[0];
         const savedForActive = localStorage.getItem(userStorageKey(ukey, `code_${activeQ.id}`));
         if (savedForActive !== null) {
+          setActiveSection(activeQ.section && SECTIONS.includes(activeQ.section) ? activeQ.section : (SECTIONS[0] || 'Set 1 ETE'));
           setCurrentId(activeQ.id);
           setCode(savedForActive);
           historyRef.current[activeQ.id] = {
@@ -489,6 +495,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             index: 0,
           };
         } else if (data.found && data.lastQid) {
+          setActiveSection(activeQ.section && SECTIONS.includes(activeQ.section) ? activeQ.section : (SECTIONS[0] || 'Set 1 ETE'));
           setCurrentId(activeQ.id);
         }
 
