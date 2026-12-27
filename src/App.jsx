@@ -468,7 +468,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       return sortBySetAndNum(QUESTIONS.filter((q) => q.type === 'mcq'));
     }
     if (activeSection === IMPORTANT_SECTION) {
-      return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || q.important || flagged.has(q.id)));
+      return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || q.important));
     }
     return QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === activeSection);
   }, [activeSection, flagged, displayNumMap]);
@@ -481,7 +481,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         return (displayNumMap.get(a.id) || 0) - (displayNumMap.get(b.id) || 0);
       });
     if (sec === ALL_MCQS_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => q.type === 'mcq'));
-    if (sec === IMPORTANT_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || q.important || flagged.has(q.id)));
+    if (sec === IMPORTANT_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || q.important));
     return QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === sec);
   }
 
@@ -1292,15 +1292,17 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             {showHint && <div className="hint-body">{currentQ.hint}</div>}
           </div>
 
-          <div className="box">
-            <div className="box-head" onClick={() => setShowSolution(!showSolution)}>
-              <span>Reference Solution</span>
-              <button className="btn-sm" onClick={(e) => { e.stopPropagation(); replaceEditorCode(currentQ.solution); setMobilePane('editor'); }}>
-                Load into Editor
-              </button>
+          {currentQ.solution && currentQ.solution.trim() && (
+            <div className="box">
+              <div className="box-head" onClick={() => setShowSolution(!showSolution)}>
+                <span>Reference Solution</span>
+                <button className="btn-sm" onClick={(e) => { e.stopPropagation(); replaceEditorCode(currentQ.solution); setMobilePane('editor'); }}>
+                  Load into Editor
+                </button>
+              </div>
+              {showSolution && <pre>{currentQ.solution}</pre>}
             </div>
-            {showSolution && <pre>{currentQ.solution}</pre>}
-          </div>
+          )}
             </>
           )}
 
