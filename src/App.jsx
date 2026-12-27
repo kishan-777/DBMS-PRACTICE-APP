@@ -4,6 +4,33 @@ import { parseQuestionTables } from './utils/schemaParser';
 
 const ACTIVE_USER_KEY = 'dbms_v1_active_user';
 const THEME_KEY = 'dbms_v1_theme';
+const IMPORTANT_SECTION = 'Important Questions';
+const ALL_MCQS_SECTION = 'All MCQs';
+const ALL_SECTION_OPTIONS = [...SECTIONS, IMPORTANT_SECTION, ALL_MCQS_SECTION];
+const IMPORTANT_IDS = new Set([
+  // Set 1 ETE
+  3, 15, 18, 20, 23, 27, 34, 36, 43, 44, 45,
+  // Set 2 ETE
+  117, 120, 123, 128, 129,
+  // Set 3 ETE
+  65, 67, 70, 72, 82, 87, 89,
+  // Set 4 ETE
+  132, 133, 136, 137, 146, 160,
+  // Set 5 ETE
+  276, 278, 281, 285, 287, 289,
+  // Set 6 ETE
+  233, 235, 237, 239, 242, 245,
+]);
+
+function sectionOrder(sec) {
+  const idx = SECTIONS.indexOf(sec);
+  return idx === -1 ? 999 : idx;
+}
+
+function shortSetLabel(sec) {
+  const m = String(sec || '').match(/Set\s*(\d+)/i);
+  return m ? `S${m[1]}` : sec;
+}
 
 function userStorageKey(email, suffix) {
   return `dbms_v1_u_${email.toLowerCase()}_${suffix}`;
@@ -430,10 +457,43 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     window.addEventListener('touchend', onUp);
   }
 
-  const sectionQuestions = useMemo(
-    () => QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === activeSection),
-    [activeSection]
-  );
+  const sectionQuestions = useMemo(() => {
+    const sortBySetAndNum = (arr) =>
+      [...arr].sort((a, b) => {
+        const sDiff = sectionOrder(a.section) - sectionOrder(b.section);
+        if (sDiff !== 0) return sDiff;
+        return (displayNumMap.get(a.id) || 0) - (displayNumMap.get(b.id) || 0);
+      });
+    if (activeSection === ALL_MCQS_SECTION) {
+      return sortBySetAndNum(QUESTIONS.filter((q) => q.type === 'mcq'));
+    }
+    if (activeSection === IMPORTANT_SECTION) {
+      return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || flagged.has(q.id)));
+    }
+    return QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === activeSection);
+  }, [activeSection, flagged, displayNumMap]);
+
+  function getQuestionsForSection(sec) {
+    const sortBySetAndNum = (arr) =>
+      [...arr].sort((a, b) => {
+        const sDiff = sectionOrder(a.section) - sectionOrder(b.section);
+        if (sDiff !== 0) return sDiff;
+        return (displayNumMap.get(a.id) || 0) - (displayNumMap.get(b.id) || 0);
+      });
+    if (sec === ALL_MCQS_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => q.type === 'mcq'));
+    if (sec === IMPORTANT_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || flagged.has(q.id)));
+    return QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === sec);
+  }
+
+  function handleSectionChange(sec, openSidebar = false) {
+    setActiveSection(sec);
+    setActiveCategory('All');
+    if (openSidebar) setSidebarOpen(true);
+    const list = getQuestionsForSection(sec);
+    if (list.length > 0 && !list.some((q) => q.id === currentQ.id)) {
+      selectQuestion(list[0].id);
+    }
+  }
 
   const sectionIdx = useMemo(
     () => sectionQuestions.findIndex((q) => q.id === currentQ.id),
@@ -900,16 +960,9 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               id="sectionSelect"
               className="section-select"
               value={activeSection}
-              onChange={(e) => {
-                const sec = e.target.value;
-                setActiveSection(sec);
-                setActiveCategory('All');
-                setSidebarOpen(true);
-                const firstInSec = QUESTIONS.find((q) => (q.section || 'Set 1 ETE') === sec);
-                if (firstInSec) selectQuestion(firstInSec.id);
-              }}
+              onChange={(e) => handleSectionChange(e.target.value, true)}
             >
-              {SECTIONS.map((s) => (
+              {ALL_SECTION_OPTIONS.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>
@@ -961,6 +1014,14 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             )}
           </div>
           <button
+            type="button"
+            className={`all-mcqs-btn ${activeSection === ALL_MCQS_SECTION ? 'active' : ''}`}
+            onClick={() => handleSectionChange(ALL_MCQS_SECTION, true)}
+            title="Practice all MCQs from all sets in one place"
+          >
+            All MCQs ({QUESTIONS.filter((q) => q.type === 'mcq').length})
+          </button>
+          <button
             className="theme-btn"
             onClick={onToggleTheme}
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
@@ -999,15 +1060,9 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             <select
               className="section-select section-select-full"
               value={activeSection}
-              onChange={(e) => {
-                const sec = e.target.value;
-                setActiveSection(sec);
-                setActiveCategory('All');
-                const firstInSec = QUESTIONS.find((q) => (q.section || 'Set 1 ETE') === sec);
-                if (firstInSec) selectQuestion(firstInSec.id);
-              }}
+              onChange={(e) => handleSectionChange(e.target.value, false)}
             >
-              {SECTIONS.map((s) => (
+              {ALL_SECTION_OPTIONS.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>
@@ -1031,7 +1086,11 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
                 onClick={() => selectQuestion(q.id)}
               >
                 <div className="q-left">
-                  <span className="q-num">{displayNumMap.get(q.id)}</span>
+                  <span className="q-num">
+                    {activeSection === IMPORTANT_SECTION || activeSection === ALL_MCQS_SECTION
+                      ? `${shortSetLabel(q.section)}·Q${displayNumMap.get(q.id)}`
+                      : displayNumMap.get(q.id)}
+                  </span>
                   <span className="q-title" title={q.title}>{q.title}</span>
                 </div>
                 <div className="q-badges">

@@ -150,6 +150,14 @@ header {
   background: var(--panel-alt); border: 1px solid var(--border); color: var(--accent);
   padding: 5px 11px; border-radius: 14px; font-size: 12px; font-weight: 700;
 }
+.all-mcqs-btn {
+  background: var(--panel-alt); border: 1px solid var(--border); color: var(--heading);
+  padding: 5px 11px; border-radius: 14px; font-size: 12px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+}
+.all-mcqs-btn:hover, .all-mcqs-btn.active {
+  background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+}
 .progress-btn {
   cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
   transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
