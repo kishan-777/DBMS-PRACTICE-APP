@@ -4313,8 +4313,8 @@ export const QUESTIONS = [
     "schema_display": "Tables: employee_salary, salary_summary",
     "setup_sql": "CREATE TABLE employee_salary (\nemp_id INT PRIMARY KEY,\nemp_name VARCHAR(50),\nmonthly_salary DECIMAL(10,2)\n);\n\nINSERT INTO employee_salary VALUES\n(101, 'Aman', 45000.00),\n(102, 'Neha', 55000.00),\n(103, 'Rahul', 35000.00),\n(104, 'Simran', 60000.00),\n(105, 'Karan', 40000.00);\n\nCREATE TABLE salary_summary (\nemp_id INT,\nannual_salary DECIMAL(12,2),\nsalary_category VARCHAR(20)\n);\nDELIMITER $$",
     "starter_code": "CREATE PROCEDURE generate_salary_summary(\nOUT p_high_salary INT\n)\nBEGIN\n\n-- Write your solution here\n\nEND$$",
-    "footer_sql": "",
-    "verify_sql": "",
+    "footer_sql": "CALL generate_salary_summary(@h);\nSELECT @h AS high_salary_count;\nSELECT * FROM salary_summary ORDER BY emp_id;",
+    "verify_sql": "CALL generate_salary_summary(@h);\nSELECT @h AS high_salary_count;\nSELECT * FROM salary_summary ORDER BY emp_id;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
     "solution": "CREATE PROCEDURE generate_salary_summary(OUT p_high_salary INT)\nBEGIN\n    DECLARE done INT DEFAULT 0;\n    DECLARE v_id INT;\n    DECLARE v_sal DECIMAL(10,2);\n    DECLARE v_annual DECIMAL(12,2);\n    DECLARE v_cat VARCHAR(20);\n    DECLARE cur CURSOR FOR SELECT emp_id, monthly_salary FROM employee_salary ORDER BY emp_id;\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;\n    SET p_high_salary = 0;\n    OPEN cur;\n    read_loop: LOOP\n        FETCH cur INTO v_id, v_sal;\n        IF done = 1 THEN LEAVE read_loop; END IF;\n        SET v_annual = v_sal * 12;\n        IF v_annual >= 600000 THEN\n            SET v_cat = 'HIGH';\n            SET p_high_salary = p_high_salary + 1;\n        ELSE\n            SET v_cat = 'STANDARD';\n        END IF;\n        INSERT INTO salary_summary VALUES (v_id, v_annual, v_cat);\n    END LOOP;\n    CLOSE cur;\nEND$$"
   },
