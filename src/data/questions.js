@@ -4348,9 +4348,9 @@ export const QUESTIONS = [
     "setup_sql": "The following sample records may be used as reference for populating the normalized tables.\n\nINSERT INTO Patient_Visits VALUES\n('P01','Suman Verma','D101','Dr. Kapoor','Cardiology','2025-01-05','Hypertension','W1','Cardiac Ward'),\n('P01','Suman Verma','D102','Dr. Bhatia','Neurology','2025-01-12','Migraine','W2','Neuro Ward'),\n('P02','Arjun Mehta','D101','Dr. Kapoor','Cardiology','2025-01-18','Arrhythmia','W1','Cardiac Ward'),\n('P03','Kavita Sharma','D103','Dr. Joshi','Orthopedics','2025-02-01','Fracture','W3','Ortho Ward'),\n('P03','Kavita Sharma','D101','Dr. Kapoor','Cardiology','2025-02-10','Chest Pain','W1','Cardiac Ward');",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT * FROM Visits ORDER BY patient_id, doctor_id;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "CREATE TABLE Patients (\n    patient_id VARCHAR(10) PRIMARY KEY,\n    patient_name VARCHAR(50) NOT NULL\n);\nCREATE TABLE Doctors (\n    doctor_id VARCHAR(10) PRIMARY KEY,\n    doctor_name VARCHAR(50) NOT NULL,\n    specialization VARCHAR(50)\n);\nCREATE TABLE Visits (\n    visit_id INT PRIMARY KEY AUTO_INCREMENT,\n    patient_id VARCHAR(10),\n    doctor_id VARCHAR(10),\n    visit_date DATE,\n    diagnosis VARCHAR(100),\n    ward VARCHAR(50),\n    FOREIGN KEY (patient_id) REFERENCES Patients(patient_id),\n    FOREIGN KEY (doctor_id) REFERENCES Doctors(doctor_id)\n);\n-- Insert sample rows matching the Patient_Visits table above in parent-first order (Patients, Doctors, Visits)."
   },
   {
     "id": 311,
@@ -4365,9 +4365,9 @@ export const QUESTIONS = [
     "setup_sql": "INSERT INTO Project_Assignments VALUES\n('E01','Vikram Reddy','PJ01','ERP Upgrade',120,'Sunil Nair','D1','IT Services',9876543210), ('E01','Vikram Reddy','PJ02','Cloud Migration',80,'Meena Das','D1','IT Services',9876500001), ('E02','Sneha Iyer','PJ01','ERP Upgrade',150,'Sunil Nair','D2','Operations',9876543210), ('E02','Sneha Iyer','PJ03','Mobile App',90,'Ravi Kulkarni','D2','Operations',9988776655), ('E03','Amit Tiwari','PJ02','Cloud Migration',110,'Meena Das','D1','IT Services',9876500001);\n\nNormalize given schema to 2NF by removing partial dependencies and creating tables with proper PKs and FKs as defined in the task, then insert data.",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT * FROM Project_Assignments_BCNF ORDER BY emp_id, project_id;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "-- Decompose Project_Assignments into BCNF / 3NF parent and assignment tables\nCREATE TABLE Employees_Norm (\n    emp_id VARCHAR(10) PRIMARY KEY,\n    emp_name VARCHAR(50) NOT NULL\n);\nCREATE TABLE Projects_Norm (\n    project_id VARCHAR(10) PRIMARY KEY,\n    project_name VARCHAR(100) NOT NULL\n);\nCREATE TABLE Project_Assignments_BCNF (\n    emp_id VARCHAR(10),\n    project_id VARCHAR(10),\n    PRIMARY KEY (emp_id, project_id),\n    FOREIGN KEY (emp_id) REFERENCES Employees_Norm(emp_id),\n    FOREIGN KEY (project_id) REFERENCES Projects_Norm(project_id)\n);\n-- Insert parent rows first, then assignment rows."
   },
   {
     "id": 312,
@@ -4382,9 +4382,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Product;\n\nCREATE TABLE Product (\nproduct_id INT PRIMARY KEY,\nproduct_name VARCHAR(50),\ncategory VARCHAR(30),\nprice DECIMAL(8,2),\nstock INT\n);\n\nINSERT INTO Product VALUES\n(1, 'Notebook', 'Stationery', 50.00, 120),\n(2, 'Pen Pack', 'Stationery', 30.00, 200),\n(3, 'Water Bottle', 'Home', 250.00, 40),\n(4, 'Backpack', 'Bags', 899.00, 15),\n(5, 'Desk Lamp', 'Home', 450.00, 25),\n(6, 'Headphones', 'Electronics', 1299.00, 10);\n\n\nDROP PROCEDURE IF EXISTS store_summary;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL store_summary();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE store_summary()\nBEGIN\n    DECLARE v_total INT;\n    DECLARE v_stock INT;\n    SELECT COUNT(*), SUM(stock) INTO v_total, v_stock FROM Product;\n    SELECT v_total AS total_products, v_stock AS total_stock;\nEND //\nDELIMITER ;"
   },
   {
     "id": 313,
@@ -4399,9 +4399,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Product;\n\nCREATE TABLE Product (\nproduct_id INT PRIMARY KEY,\nproduct_name VARCHAR(50),\ncategory VARCHAR(30),\nprice DECIMAL(8,2),\nstock INT\n);\n\nINSERT INTO Product VALUES\n(1, 'Notebook', 'Stationery', 50.00, 120),\n(2, 'Pen Pack', 'Stationery', 30.00, 200),\n(3, 'Water Bottle', 'Home', 250.00, 40),\n(4, 'Backpack', 'Bags', 899.00, 15),\n(5, 'Desk Lamp', 'Home', 450.00, 25),\n(6, 'Headphones', 'Electronics', 1299.00, 10);\n\nDROP PROCEDURE IF EXISTS price_info;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL price_info();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE price_info()\nBEGIN\n    DECLARE v_name VARCHAR(50);\n    DECLARE v_price DECIMAL(8,2);\n    SELECT product_name, price INTO v_name, v_price FROM Product WHERE product_id = 4;\n    SELECT v_name AS product_name, v_price AS price;\nEND //\nDELIMITER ;"
   },
   {
     "id": 314,
@@ -4418,7 +4418,7 @@ export const QUESTIONS = [
     "footer_sql": "",
     "verify_sql": "",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "SET @discount = 10;\nSELECT product_name, ROUND(price - (price * @discount / 100), 2) AS sale_price\nFROM Product\nWHERE category = 'Stationery'\nORDER BY product_id;"
   },
   {
     "id": 315,
@@ -4433,9 +4433,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Product;\n\nCREATE TABLE Product (\nproduct_id INT PRIMARY KEY,\nproduct_name VARCHAR(50),\ncategory VARCHAR(30),\nprice DECIMAL(8,2),\nstock INT\n);\n\nINSERT INTO Product VALUES\n(1, 'Notebook', 'Stationery', 50.00, 120),\n(2, 'Pen Pack', 'Stationery', 30.00, 200),\n(3, 'Water Bottle', 'Home', 250.00, 40),\n(4, 'Backpack', 'Bags', 899.00, 15),\n(5, 'Desk Lamp', 'Home', 450.00, 25),\n(6, 'Headphones', 'Electronics', 1299.00, 10);\n\nDROP PROCEDURE IF EXISTS scope_demo;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL scope_demo();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE scope_demo()\nBEGIN\n    DECLARE v_x INT DEFAULT 10;\n    BEGIN\n        DECLARE v_x INT DEFAULT 20;\n        SELECT v_x AS inner_x;\n    END;\n    SELECT v_x AS outer_x;\nEND //\nDELIMITER ;"
   },
   {
     "id": 316,
@@ -4450,9 +4450,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Result;\n\nCREATE TABLE Result (\nstudent_id INT PRIMARY KEY,\nstudent_name VARCHAR(50),\nmarks INT\n);\n\nINSERT INTO Result VALUES\n(1, 'Aman Gupta', 85),\n(2, 'Bhavna Rao', 72),\n(3, 'Chirag Jain', 38),\n(4, 'Divya Nair', 91),\n(5, 'Esha Kapoor', 55),\n(6, 'Farhan Ali', 40);\n\nDROP PROCEDURE IF EXISTS pass_or_fail;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL pass_or_fail();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE pass_or_fail()\nBEGIN\n    DECLARE v_marks INT;\n    DECLARE v_res VARCHAR(10);\n    SELECT marks INTO v_marks FROM Result WHERE student_id = 3;\n    IF v_marks >= 40 THEN\n        SET v_res = 'Pass';\n    ELSE\n        SET v_res = 'Fail';\n    END IF;\n    SELECT v_res AS result;\nEND //\nDELIMITER ;"
   },
   {
     "id": 317,
@@ -4467,9 +4467,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Result;\n\nCREATE TABLE Result (\nstudent_id INT PRIMARY KEY,\nstudent_name VARCHAR(50),\nmarks INT\n);\n\nINSERT INTO Result VALUES\n(1, 'Aman Gupta', 85),\n(2, 'Bhavna Rao', 72),\n(3, 'Chirag Jain', 38),\n(4, 'Divya Nair', 91),\n(5, 'Esha Kapoor', 55),\n(6, 'Farhan Ali', 40);\n\nDROP PROCEDURE IF EXISTS grade_student;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL grade_student();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE grade_student()\nBEGIN\n    DECLARE v_marks INT;\n    DECLARE v_grade VARCHAR(5);\n    SELECT marks INTO v_marks FROM Result WHERE student_id = 2;\n    IF v_marks >= 90 THEN\n        SET v_grade = 'A+';\n    ELSEIF v_marks >= 75 THEN\n        SET v_grade = 'A';\n    ELSEIF v_marks >= 60 THEN\n        SET v_grade = 'B';\n    ELSEIF v_marks >= 40 THEN\n        SET v_grade = 'C';\n    ELSE\n        SET v_grade = 'F';\n    END IF;\n    SELECT v_grade AS grade;\nEND //\nDELIMITER ;"
   },
   {
     "id": 318,
@@ -4486,7 +4486,7 @@ export const QUESTIONS = [
     "footer_sql": "",
     "verify_sql": "",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "SELECT student_name, marks,\n    CASE\n        WHEN marks >= 40 THEN 'Pass'\n        ELSE 'Fail'\n    END AS result\nFROM Result\nORDER BY student_id;"
   },
   {
     "id": 319,
@@ -4501,9 +4501,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Result;\n\nCREATE TABLE Result (\nstudent_id INT PRIMARY KEY,\nstudent_name VARCHAR(50),\nmarks INT\n);\n\nINSERT INTO Result VALUES\n(1, 'Aman Gupta', 85),\n(2, 'Bhavna Rao', 72),\n(3, 'Chirag Jain', 38),\n(4, 'Divya Nair', 91),\n(5, 'Esha Kapoor', 55),\n(6, 'Farhan Ali', 40);\n\nDROP PROCEDURE IF EXISTS print_numbers;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL print_numbers();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE print_numbers()\nBEGIN\n    DECLARE i INT DEFAULT 1;\n    DECLARE s VARCHAR(50) DEFAULT '';\n    WHILE i <= 5 DO\n        SET s = IF(s = '', CAST(i AS CHAR), CONCAT(s, ',', i));\n        SET i = i + 1;\n    END WHILE;\n    SELECT s AS roll_numbers;\nEND //\nDELIMITER ;"
   },
   {
     "id": 320,
@@ -4518,9 +4518,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Result;\n\nCREATE TABLE Result (\nstudent_id INT PRIMARY KEY,\nstudent_name VARCHAR(50),\nmarks INT\n);\n\nINSERT INTO Result VALUES\n(1, 'Aman Gupta', 85),\n(2, 'Bhavna Rao', 72),\n(3, 'Chirag Jain', 38),\n(4, 'Divya Nair', 91),\n(5, 'Esha Kapoor', 55),\n(6, 'Farhan Ali', 40);\n\nDROP PROCEDURE IF EXISTS total_savings;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL total_savings();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE total_savings()\nBEGIN\n    DECLARE m INT DEFAULT 1;\n    DECLARE total INT DEFAULT 0;\n    REPEAT\n        SET total = total + 100;\n        SET m = m + 1;\n    UNTIL m > 6 END REPEAT;\n    SELECT total AS total_savings;\nEND //\nDELIMITER ;"
   },
   {
     "id": 321,
@@ -4535,9 +4535,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Result;\n\nCREATE TABLE Result (\nstudent_id INT PRIMARY KEY,\nstudent_name VARCHAR(50),\nmarks INT\n);\n\nINSERT INTO Result VALUES\n(1, 'Aman Gupta', 85),\n(2, 'Bhavna Rao', 72),\n(3, 'Chirag Jain', 38),\n(4, 'Divya Nair', 91),\n(5, 'Esha Kapoor', 55),\n(6, 'Farhan Ali', 40);\n\nDROP PROCEDURE IF EXISTS table_of_five;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL table_of_five();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE table_of_five()\nBEGIN\n    DECLARE i INT DEFAULT 1;\n    DECLARE s VARCHAR(50) DEFAULT '';\n    tbl_loop: LOOP\n        IF i > 5 THEN\n            LEAVE tbl_loop;\n        END IF;\n        SET s = IF(s = '', CAST(i * 5 AS CHAR), CONCAT(s, ',', i * 5));\n        SET i = i + 1;\n    END LOOP;\n    SELECT s AS table_of_five;\nEND //\nDELIMITER ;"
   },
   {
     "id": 322,
@@ -4552,9 +4552,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Low_Balance_Log;\nDROP TABLE IF EXISTS Txn;\nDROP TABLE IF EXISTS Account;\n\nCREATE TABLE Account (\naccount_id INT PRIMARY KEY,\nholder_name VARCHAR(50) NOT NULL,\nbalance DECIMAL(10,2)\n);\n\nINSERT INTO Account VALUES\n(101, 'Anita Sharma', 12000.00),\n(102, 'Bharat Singh', 3500.00),\n(103, 'Chetan Rao', 8000.00),\n(104, 'Deepa Nair', 4200.00);\n\nCREATE TABLE Txn (\ntxn_id INT PRIMARY KEY,\naccount_id INT,\namount DECIMAL(10,2),\nFOREIGN KEY (account_id) REFERENCES Account(account_id)\n);\n\nINSERT INTO Txn VALUES\n(1, 101, 2000.00),\n(2, 103, 1500.00);\n\nCREATE TABLE Low_Balance_Log (\naccount_id INT,\nholder_name VARCHAR(50)\n);\n\nDROP PROCEDURE IF EXISTS list_accounts;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL list_accounts();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE list_accounts()\nBEGIN\n    DECLARE done INT DEFAULT 0;\n    DECLARE v_name VARCHAR(50);\n    DECLARE v_list VARCHAR(255) DEFAULT '';\n    DECLARE cur CURSOR FOR SELECT holder_name FROM Account ORDER BY account_id;\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;\n    OPEN cur;\n    read_loop: LOOP\n        FETCH cur INTO v_name;\n        IF done = 1 THEN LEAVE read_loop; END IF;\n        SET v_list = IF(v_list = '', v_name, CONCAT(v_list, ', ', v_name));\n    END LOOP;\n    CLOSE cur;\n    SELECT v_list AS accounts;\nEND //\nDELIMITER ;"
   },
   {
     "id": 323,
@@ -4569,9 +4569,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Low_Balance_Log;\nDROP TABLE IF EXISTS Txn;\nDROP TABLE IF EXISTS Account;\n\nCREATE TABLE Account (\naccount_id INT PRIMARY KEY,\nholder_name VARCHAR(50) NOT NULL,\nbalance DECIMAL(10,2)\n);\n\nINSERT INTO Account VALUES\n(101, 'Anita Sharma', 12000.00),\n(102, 'Bharat Singh', 3500.00),\n(103, 'Chetan Rao', 8000.00),\n(104, 'Deepa Nair', 4200.00);\n\nCREATE TABLE Txn (\ntxn_id INT PRIMARY KEY,\naccount_id INT,\namount DECIMAL(10,2),\nFOREIGN KEY (account_id) REFERENCES Account(account_id)\n);\n\nINSERT INTO Txn VALUES\n(1, 101, 2000.00),\n(2, 103, 1500.00);\n\nCREATE TABLE Low_Balance_Log (\naccount_id INT,\nholder_name VARCHAR(50)\n);\n\nDROP PROCEDURE IF EXISTS total_balance;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL total_balance();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE total_balance()\nBEGIN\n    DECLARE done INT DEFAULT 0;\n    DECLARE v_bal DECIMAL(12,2);\n    DECLARE v_total DECIMAL(12,2) DEFAULT 0.00;\n    DECLARE cur CURSOR FOR SELECT balance FROM Account;\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;\n    OPEN cur;\n    read_loop: LOOP\n        FETCH cur INTO v_bal;\n        IF done = 1 THEN LEAVE read_loop; END IF;\n        SET v_total = v_total + v_bal;\n    END LOOP;\n    CLOSE cur;\n    SELECT v_total AS total_balance;\nEND //\nDELIMITER ;"
   },
   {
     "id": 324,
@@ -4586,9 +4586,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Low_Balance_Log;\nDROP TABLE IF EXISTS Txn;\nDROP TABLE IF EXISTS Account;\n\nCREATE TABLE Account (\naccount_id INT PRIMARY KEY,\nholder_name VARCHAR(50) NOT NULL,\nbalance DECIMAL(10,2)\n);\n\nINSERT INTO Account VALUES\n(101, 'Anita Sharma', 12000.00),\n(102, 'Bharat Singh', 3500.00),\n(103, 'Chetan Rao', 8000.00),\n(104, 'Deepa Nair', 4200.00);\n\nCREATE TABLE Txn (\ntxn_id INT PRIMARY KEY,\naccount_id INT,\namount DECIMAL(10,2),\nFOREIGN KEY (account_id) REFERENCES Account(account_id)\n);\n\nINSERT INTO Txn VALUES\n(1, 101, 2000.00),\n(2, 103, 1500.00);\n\nCREATE TABLE Low_Balance_Log (\naccount_id INT,\nholder_name VARCHAR(50)\n);\n\nDROP PROCEDURE IF EXISTS fill_low_balance;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL fill_low_balance();\nSELECT * FROM Low_Balance_Log ORDER BY account_id;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE fill_low_balance()\nBEGIN\n    DECLARE done INT DEFAULT 0;\n    DECLARE v_id INT;\n    DECLARE v_name VARCHAR(50);\n    DECLARE cur CURSOR FOR\n        SELECT account_id, holder_name FROM Account\n        WHERE balance < 5000 ORDER BY account_id;\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;\n    OPEN cur;\n    read_loop: LOOP\n        FETCH cur INTO v_id, v_name;\n        IF done = 1 THEN LEAVE read_loop; END IF;\n        INSERT INTO Low_Balance_Log (account_id, holder_name) VALUES (v_id, v_name);\n    END LOOP;\n    CLOSE cur;\nEND //\nDELIMITER ;"
   },
   {
     "id": 325,
@@ -4603,9 +4603,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Low_Balance_Log;\nDROP TABLE IF EXISTS Txn;\nDROP TABLE IF EXISTS Account;\n\nCREATE TABLE Account (\naccount_id INT PRIMARY KEY,\nholder_name VARCHAR(50) NOT NULL,\nbalance DECIMAL(10,2)\n);\n\nINSERT INTO Account VALUES\n(101, 'Anita Sharma', 12000.00),\n(102, 'Bharat Singh', 3500.00),\n(103, 'Chetan Rao', 8000.00),\n(104, 'Deepa Nair', 4200.00);\n\nCREATE TABLE Txn (\ntxn_id INT PRIMARY KEY,\naccount_id INT,\namount DECIMAL(10,2),\nFOREIGN KEY (account_id) REFERENCES Account(account_id)\n);\n\nINSERT INTO Txn VALUES\n(1, 101, 2000.00),\n(2, 103, 1500.00);\n\nCREATE TABLE Low_Balance_Log (\naccount_id INT,\nholder_name VARCHAR(50)\n);\n\nDROP PROCEDURE IF EXISTS add_txn_safe;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL add_txn_safe();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE add_txn_safe()\nBEGIN\n    DECLARE EXIT HANDLER FOR SQLEXCEPTION\n        SELECT 'Transaction failed' AS message;\n    INSERT INTO Txn VALUES (3, 999, 700.00);\n    SELECT 'Transaction saved' AS message;\nEND //\nDELIMITER ;"
   },
   {
     "id": 326,
@@ -4620,9 +4620,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Employee;\n\nCREATE TABLE Employee (\nemp_id INT PRIMARY KEY,\nemp_name VARCHAR(50),\ndept VARCHAR(20),\nsalary DECIMAL(10,2)\n);\n\nINSERT INTO Employee VALUES\n(1, 'Rahul Verma', 'IT', 45000.00),\n(2, 'Sneha Kapoor', 'HR', 38000.00),\n(3, 'Amit Joshi', 'IT', 52000.00),\n(4, 'Pooja Menon', 'Finance', 41000.00),\n(5, 'Vikas Rana', 'IT', 30000.00),\n(6, 'Kavita Sethi', 'HR', 36000.00);\n\nDROP PROCEDURE IF EXISTS get_employee;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL get_employee(1);",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE get_employee(IN p_emp_id INT)\nBEGIN\n    SELECT emp_name, dept, salary FROM Employee WHERE emp_id = p_emp_id;\nEND //\nDELIMITER ;"
   },
   {
     "id": 327,
@@ -4637,9 +4637,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Employee;\n\nCREATE TABLE Employee (\nemp_id INT PRIMARY KEY,\nemp_name VARCHAR(50),\ndept VARCHAR(20),\nsalary DECIMAL(10,2)\n);\n\nINSERT INTO Employee VALUES\n(1, 'Rahul Verma', 'IT', 45000.00),\n(2, 'Sneha Kapoor', 'HR', 38000.00),\n(3, 'Amit Joshi', 'IT', 52000.00),\n(4, 'Pooja Menon', 'Finance', 41000.00),\n(5, 'Vikas Rana', 'IT', 30000.00),\n(6, 'Kavita Sethi', 'HR', 36000.00);\n\nDROP PROCEDURE IF EXISTS employees_in_dept;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL employees_in_dept('IT');",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE employees_in_dept(IN p_dept VARCHAR(20))\nBEGIN\n    SELECT emp_id, emp_name FROM Employee WHERE dept = p_dept ORDER BY emp_id;\nEND //\nDELIMITER ;"
   },
   {
     "id": 328,
@@ -4654,9 +4654,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Employee;\n\nCREATE TABLE Employee (\nemp_id INT PRIMARY KEY,\nemp_name VARCHAR(50),\ndept VARCHAR(20),\nsalary DECIMAL(10,2)\n);\n\nINSERT INTO Employee VALUES\n(1, 'Rahul Verma', 'IT', 45000.00),\n(2, 'Sneha Kapoor', 'HR', 38000.00),\n(3, 'Amit Joshi', 'IT', 52000.00),\n(4, 'Pooja Menon', 'Finance', 41000.00),\n(5, 'Vikas Rana', 'IT', 30000.00),\n(6, 'Kavita Sethi', 'HR', 36000.00);\n\nDROP PROCEDURE IF EXISTS count_dept;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL count_dept('IT', @c);\nSELECT @c AS emp_count;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE count_dept(IN p_dept VARCHAR(20), OUT p_count INT)\nBEGIN\n    SELECT COUNT(*) INTO p_count FROM Employee WHERE dept = p_dept;\nEND //\nDELIMITER ;"
   },
   {
     "id": 329,
@@ -4671,9 +4671,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Employee;\n\nCREATE TABLE Employee (\nemp_id INT PRIMARY KEY,\nemp_name VARCHAR(50),\ndept VARCHAR(20),\nsalary DECIMAL(10,2)\n);\n\nINSERT INTO Employee VALUES\n(1, 'Rahul Verma', 'IT', 45000.00),\n(2, 'Sneha Kapoor', 'HR', 38000.00),\n(3, 'Amit Joshi', 'IT', 52000.00),\n(4, 'Pooja Menon', 'Finance', 41000.00),\n(5, 'Vikas Rana', 'IT', 30000.00),\n(6, 'Kavita Sethi', 'HR', 36000.00);\n\nDROP PROCEDURE IF EXISTS give_bonus;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SET @s = 50000.00;\nCALL give_bonus(@s, 5000.00);\nSELECT @s AS new_salary;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE give_bonus(INOUT p_salary DECIMAL(10,2), IN p_bonus DECIMAL(10,2))\nBEGIN\n    SET p_salary = p_salary + p_bonus;\nEND //\nDELIMITER ;"
   },
   {
     "id": 330,
@@ -4688,9 +4688,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Employee;\n\nCREATE TABLE Employee (\nemp_id INT PRIMARY KEY,\nemp_name VARCHAR(50),\ndept VARCHAR(20),\nsalary DECIMAL(10,2)\n);\n\nINSERT INTO Employee VALUES\n(1, 'Rahul Verma', 'IT', 45000.00),\n(2, 'Sneha Kapoor', 'HR', 38000.00),\n(3, 'Amit Joshi', 'IT', 52000.00),\n(4, 'Pooja Menon', 'Finance', 41000.00),\n(5, 'Vikas Rana', 'IT', 30000.00),\n(6, 'Kavita Sethi', 'HR', 36000.00);\n\nDROP PROCEDURE IF EXISTS raise_salary;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL raise_salary(1, 10);\nSELECT * FROM Employee WHERE emp_id = 1;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE raise_salary(IN p_emp_id INT, IN p_percent DECIMAL(5,2))\nBEGIN\n    UPDATE Employee\n    SET salary = ROUND(salary + (salary * p_percent / 100), 2)\n    WHERE emp_id = p_emp_id;\nEND //\nDELIMITER ;"
   },
   {
     "id": 331,
@@ -4705,9 +4705,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Customer;\n\nCREATE TABLE Customer (\ncustomer_id INT PRIMARY KEY,\ncustomer_name VARCHAR(50),\ncity VARCHAR(30)\n);\n\nINSERT INTO Customer VALUES\n(1, 'Anil Kumar', 'Delhi'),\n(2, 'Bina Shah', 'Mumbai'),\n(3, 'Charu Jain', 'Delhi'),\n(4, 'Dev Patel', 'Surat'),\n(5, 'Esha Rao', 'Mumbai');\n\nCREATE TABLE Orders (\norder_id INT PRIMARY KEY,\ncustomer_id INT,\namount DECIMAL(8,2),\nstatus VARCHAR(15),\nFOREIGN KEY (customer_id) REFERENCES Customer(customer_id)\n);\n\nINSERT INTO Orders VALUES\n(1, 1, 1200.00, 'Delivered'),\n(2, 1, 800.00, 'Pending'),\n(3, 2, 2500.00, 'Delivered'),\n(4, 3, 450.00, 'Cancelled'),\n(5, 3, 1500.00, 'Delivered'),\n(6, 4, 600.00, 'Pending'),\n(7, 2, 300.00, 'Delivered');\n\nDROP FUNCTION IF EXISTS add_gst;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT add_gst(1000.00) AS total_with_gst;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE FUNCTION add_gst(p_amount DECIMAL(8,2))\nRETURNS DECIMAL(10,2)\nDETERMINISTIC\nBEGIN\n    RETURN ROUND(p_amount * 1.18, 2);\nEND //\nDELIMITER ;"
   },
   {
     "id": 332,
@@ -4722,9 +4722,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Customer;\n\nCREATE TABLE Customer (\ncustomer_id INT PRIMARY KEY,\ncustomer_name VARCHAR(50),\ncity VARCHAR(30)\n);\n\nINSERT INTO Customer VALUES\n(1, 'Anil Kumar', 'Delhi'),\n(2, 'Bina Shah', 'Mumbai'),\n(3, 'Charu Jain', 'Delhi'),\n(4, 'Dev Patel', 'Surat'),\n(5, 'Esha Rao', 'Mumbai');\n\nCREATE TABLE Orders (\norder_id INT PRIMARY KEY,\ncustomer_id INT,\namount DECIMAL(8,2),\nstatus VARCHAR(15),\nFOREIGN KEY (customer_id) REFERENCES Customer(customer_id)\n);\n\nINSERT INTO Orders VALUES\n(1, 1, 1200.00, 'Delivered'),\n(2, 1, 800.00, 'Pending'),\n(3, 2, 2500.00, 'Delivered'),\n(4, 3, 450.00, 'Cancelled'),\n(5, 3, 1500.00, 'Delivered'),\n(6, 4, 600.00, 'Pending'),\n(7, 2, 300.00, 'Delivered');\n\nDROP FUNCTION IF EXISTS order_size;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT order_size(1200.00) AS size_label;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE FUNCTION order_size(p_amount DECIMAL(8,2))\nRETURNS VARCHAR(10)\nDETERMINISTIC\nBEGIN\n    IF p_amount >= 2000 THEN RETURN 'Large';\n    ELSEIF p_amount >= 500 THEN RETURN 'Medium';\n    ELSE RETURN 'Small';\n    END IF;\nEND //\nDELIMITER ;"
   },
   {
     "id": 333,
@@ -4739,9 +4739,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Customer;\n\nCREATE TABLE Customer (\ncustomer_id INT PRIMARY KEY,\ncustomer_name VARCHAR(50),\ncity VARCHAR(30)\n);\n\nINSERT INTO Customer VALUES\n(1, 'Anil Kumar', 'Delhi'),\n(2, 'Bina Shah', 'Mumbai'),\n(3, 'Charu Jain', 'Delhi'),\n(4, 'Dev Patel', 'Surat'),\n(5, 'Esha Rao', 'Mumbai');\n\nCREATE TABLE Orders (\norder_id INT PRIMARY KEY,\ncustomer_id INT,\namount DECIMAL(8,2),\nstatus VARCHAR(15),\nFOREIGN KEY (customer_id) REFERENCES Customer(customer_id)\n);\n\nINSERT INTO Orders VALUES\n(1, 1, 1200.00, 'Delivered'),\n(2, 1, 800.00, 'Pending'),\n(3, 2, 2500.00, 'Delivered'),\n(4, 3, 450.00, 'Cancelled'),\n(5, 3, 1500.00, 'Delivered'),\n(6, 4, 600.00, 'Pending'),\n(7, 2, 300.00, 'Delivered');\n\nDROP FUNCTION IF EXISTS customer_order_count;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT customer_order_count(1) AS order_count;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE FUNCTION customer_order_count(p_customer_id INT)\nRETURNS INT\nREADS SQL DATA\nBEGIN\n    DECLARE cnt INT DEFAULT 0;\n    SELECT COUNT(*) INTO cnt FROM Orders WHERE customer_id = p_customer_id;\n    RETURN cnt;\nEND //\nDELIMITER ;"
   },
   {
     "id": 334,
@@ -4756,9 +4756,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Customer;\n\nCREATE TABLE Customer (\ncustomer_id INT PRIMARY KEY,\ncustomer_name VARCHAR(50),\ncity VARCHAR(30)\n);\n\nINSERT INTO Customer VALUES\n(1, 'Anil Kumar', 'Delhi'),\n(2, 'Bina Shah', 'Mumbai'),\n(3, 'Charu Jain', 'Delhi'),\n(4, 'Dev Patel', 'Surat'),\n(5, 'Esha Rao', 'Mumbai');\n\nCREATE TABLE Orders (\norder_id INT PRIMARY KEY,\ncustomer_id INT,\namount DECIMAL(8,2),\nstatus VARCHAR(15),\nFOREIGN KEY (customer_id) REFERENCES Customer(customer_id)\n);\n\nINSERT INTO Orders VALUES\n(1, 1, 1200.00, 'Delivered'),\n(2, 1, 800.00, 'Pending'),\n(3, 2, 2500.00, 'Delivered'),\n(4, 3, 450.00, 'Cancelled'),\n(5, 3, 1500.00, 'Delivered'),\n(6, 4, 600.00, 'Pending'),\n(7, 2, 300.00, 'Delivered');\n\nDROP FUNCTION IF EXISTS full_label;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT full_label('Anil Kumar', 'Delhi') AS label;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE FUNCTION full_label(p_name VARCHAR(50), p_city VARCHAR(30))\nRETURNS VARCHAR(100)\nDETERMINISTIC\nBEGIN\n    RETURN CONCAT(UPPER(p_name), ' (', p_city, ')');\nEND //\nDELIMITER ;"
   },
   {
     "id": 335,
@@ -4773,9 +4773,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Customer;\n\nCREATE TABLE Customer (\ncustomer_id INT PRIMARY KEY,\ncustomer_name VARCHAR(50),\ncity VARCHAR(30)\n);\n\nINSERT INTO Customer VALUES\n(1, 'Anil Kumar', 'Delhi'),\n(2, 'Bina Shah', 'Mumbai'),\n(3, 'Charu Jain', 'Delhi'),\n(4, 'Dev Patel', 'Surat'),\n(5, 'Esha Rao', 'Mumbai');\n\nCREATE TABLE Orders (\norder_id INT PRIMARY KEY,\ncustomer_id INT,\namount DECIMAL(8,2),\nstatus VARCHAR(15),\nFOREIGN KEY (customer_id) REFERENCES Customer(customer_id)\n);\n\nINSERT INTO Orders VALUES\n(1, 1, 1200.00, 'Delivered'),\n(2, 1, 800.00, 'Pending'),\n(3, 2, 2500.00, 'Delivered'),\n(4, 3, 450.00, 'Cancelled'),\n(5, 3, 1500.00, 'Delivered'),\n(6, 4, 600.00, 'Pending'),\n(7, 2, 300.00, 'Delivered');\n\nDROP FUNCTION IF EXISTS discounted_price;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT discounted_price(1000.00, 15) AS final_price;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE FUNCTION discounted_price(p_amount DECIMAL(8,2), p_percent INT)\nRETURNS DECIMAL(8,2)\nDETERMINISTIC\nBEGIN\n    RETURN ROUND(p_amount - (p_amount * p_percent / 100), 2);\nEND //\nDELIMITER ;"
   },
   {
     "id": 336,
@@ -4790,9 +4790,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Customer;\n\nCREATE TABLE Customer (\ncustomer_id INT PRIMARY KEY,\ncustomer_name VARCHAR(50),\ncity VARCHAR(30)\n);\n\nINSERT INTO Customer VALUES\n(1, 'Anil Kumar', 'Delhi'),\n(2, 'Bina Shah', 'Mumbai'),\n(3, 'Charu Jain', 'Delhi'),\n(4, 'Dev Patel', 'Surat'),\n(5, 'Esha Rao', 'Mumbai');\n\nCREATE TABLE Orders (\norder_id INT PRIMARY KEY,\ncustomer_id INT,\namount DECIMAL(8,2),\nstatus VARCHAR(15),\nFOREIGN KEY (customer_id) REFERENCES Customer(customer_id)\n);\n\nINSERT INTO Orders VALUES\n(1, 1, 1200.00, 'Delivered'),\n(2, 1, 800.00, 'Pending'),\n(3, 2, 2500.00, 'Delivered'),\n(4, 3, 450.00, 'Cancelled'),\n(5, 3, 1500.00, 'Delivered'),\n(6, 4, 600.00, 'Pending'),\n(7, 2, 300.00, 'Delivered');\n\nDROP VIEW IF EXISTS delivered_orders;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT * FROM delivered_orders ORDER BY order_id;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "CREATE VIEW delivered_orders AS\nSELECT order_id, customer_id, amount\nFROM Orders\nWHERE status = 'Delivered';"
   },
   {
     "id": 337,
@@ -4807,9 +4807,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Customer;\n\nCREATE TABLE Customer (\ncustomer_id INT PRIMARY KEY,\ncustomer_name VARCHAR(50),\ncity VARCHAR(30)\n);\n\nINSERT INTO Customer VALUES\n(1, 'Anil Kumar', 'Delhi'),\n(2, 'Bina Shah', 'Mumbai'),\n(3, 'Charu Jain', 'Delhi'),\n(4, 'Dev Patel', 'Surat'),\n(5, 'Esha Rao', 'Mumbai');\n\nCREATE TABLE Orders (\norder_id INT PRIMARY KEY,\ncustomer_id INT,\namount DECIMAL(8,2),\nstatus VARCHAR(15),\nFOREIGN KEY (customer_id) REFERENCES Customer(customer_id)\n);\n\nINSERT INTO Orders VALUES\n(1, 1, 1200.00, 'Delivered'),\n(2, 1, 800.00, 'Pending'),\n(3, 2, 2500.00, 'Delivered'),\n(4, 3, 450.00, 'Cancelled'),\n(5, 3, 1500.00, 'Delivered'),\n(6, 4, 600.00, 'Pending'),\n(7, 2, 300.00, 'Delivered');\n\nDROP VIEW IF EXISTS customer_orders;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT * FROM customer_orders ORDER BY order_id;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "CREATE VIEW customer_orders AS\nSELECT c.customer_name, o.order_id, o.amount, o.status\nFROM Customer c\nINNER JOIN Orders o ON c.customer_id = o.customer_id;"
   },
   {
     "id": 338,
@@ -4824,9 +4824,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Customer;\n\nCREATE TABLE Customer (\ncustomer_id INT PRIMARY KEY,\ncustomer_name VARCHAR(50),\ncity VARCHAR(30)\n);\n\nINSERT INTO Customer VALUES\n(1, 'Anil Kumar', 'Delhi'),\n(2, 'Bina Shah', 'Mumbai'),\n(3, 'Charu Jain', 'Delhi'),\n(4, 'Dev Patel', 'Surat'),\n(5, 'Esha Rao', 'Mumbai');\n\nCREATE TABLE Orders (\norder_id INT PRIMARY KEY,\ncustomer_id INT,\namount DECIMAL(8,2),\nstatus VARCHAR(15),\nFOREIGN KEY (customer_id) REFERENCES Customer(customer_id)\n);\n\nINSERT INTO Orders VALUES\n(1, 1, 1200.00, 'Delivered'),\n(2, 1, 800.00, 'Pending'),\n(3, 2, 2500.00, 'Delivered'),\n(4, 3, 450.00, 'Cancelled'),\n(5, 3, 1500.00, 'Delivered'),\n(6, 4, 600.00, 'Pending'),\n(7, 2, 300.00, 'Delivered');\n\nDROP VIEW IF EXISTS city_summary;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT * FROM city_summary ORDER BY city;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "CREATE VIEW city_summary AS\nSELECT city, COUNT(*) AS total_customers\nFROM Customer\nGROUP BY city;"
   },
   {
     "id": 339,
@@ -4841,9 +4841,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Customer;\n\nCREATE TABLE Customer (\ncustomer_id INT PRIMARY KEY,\ncustomer_name VARCHAR(50),\ncity VARCHAR(30)\n);\n\nINSERT INTO Customer VALUES\n(1, 'Anil Kumar', 'Delhi'),\n(2, 'Bina Shah', 'Mumbai'),\n(3, 'Charu Jain', 'Delhi'),\n(4, 'Dev Patel', 'Surat'),\n(5, 'Esha Rao', 'Mumbai');\n\nCREATE TABLE Orders (\norder_id INT PRIMARY KEY,\ncustomer_id INT,\namount DECIMAL(8,2),\nstatus VARCHAR(15),\nFOREIGN KEY (customer_id) REFERENCES Customer(customer_id)\n);\n\nINSERT INTO Orders VALUES\n(1, 1, 1200.00, 'Delivered'),\n(2, 1, 800.00, 'Pending'),\n(3, 2, 2500.00, 'Delivered'),\n(4, 3, 450.00, 'Cancelled'),\n(5, 3, 1500.00, 'Delivered'),\n(6, 4, 600.00, 'Pending'),\n(7, 2, 300.00, 'Delivered');\n\nDROP VIEW IF EXISTS customer_totals;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT * FROM customer_totals ORDER BY customer_name;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "CREATE VIEW customer_totals AS\nSELECT c.customer_name, SUM(o.amount) AS total_spent\nFROM Customer c\nINNER JOIN Orders o ON c.customer_id = o.customer_id\nGROUP BY c.customer_id, c.customer_name;"
   },
   {
     "id": 340,
@@ -4858,9 +4858,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Orders;\nDROP TABLE IF EXISTS Customer;\n\nCREATE TABLE Customer (\ncustomer_id INT PRIMARY KEY,\ncustomer_name VARCHAR(50),\ncity VARCHAR(30)\n);\n\nINSERT INTO Customer VALUES\n(1, 'Anil Kumar', 'Delhi'),\n(2, 'Bina Shah', 'Mumbai'),\n(3, 'Charu Jain', 'Delhi'),\n(4, 'Dev Patel', 'Surat'),\n(5, 'Esha Rao', 'Mumbai');\n\nCREATE TABLE Orders (\norder_id INT PRIMARY KEY,\ncustomer_id INT,\namount DECIMAL(8,2),\nstatus VARCHAR(15),\nFOREIGN KEY (customer_id) REFERENCES Customer(customer_id)\n);\n\nINSERT INTO Orders VALUES\n(1, 1, 1200.00, 'Delivered'),\n(2, 1, 800.00, 'Pending'),\n(3, 2, 2500.00, 'Delivered'),\n(4, 3, 450.00, 'Cancelled'),\n(5, 3, 1500.00, 'Delivered'),\n(6, 4, 600.00, 'Pending'),\n(7, 2, 300.00, 'Delivered');\n\nDROP VIEW IF EXISTS high_value_customers;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "SELECT * FROM high_value_customers ORDER BY customer_name;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "CREATE VIEW high_value_customers AS\nSELECT DISTINCT c.customer_name, c.city\nFROM Customer c\nINNER JOIN Orders o ON c.customer_id = o.customer_id\nWHERE o.amount >= 1500;"
   },
   {
     "id": 341,
@@ -4875,9 +4875,9 @@ export const QUESTIONS = [
     "setup_sql": "DROP TABLE IF EXISTS Product;\n\nCREATE TABLE Product (\nproduct_id INT PRIMARY KEY,\nproduct_name VARCHAR(50),\ncategory VARCHAR(30),\nprice DECIMAL(8,2),\nstock INT\n);\n\nINSERT INTO Product VALUES\n(1, 'Notebook', 'Stationery', 50.00, 120),\n(2, 'Pen Pack', 'Stationery', 30.00, 200),\n(3, 'Water Bottle', 'Home', 250.00, 40),\n(4, 'Backpack', 'Bags', 899.00, 15),\n(5, 'Desk Lamp', 'Home', 450.00, 25),\n(6, 'Headphones', 'Electronics', 1299.00, 10);\n\nDROP PROCEDURE IF EXISTS welcome_store;",
     "starter_code": "",
     "footer_sql": "",
-    "verify_sql": "",
+    "verify_sql": "CALL welcome_store();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "DELIMITER //\nCREATE PROCEDURE welcome_store()\nBEGIN\n    SELECT 'Welcome to Bright Store' AS message;\nEND //\nDELIMITER ;"
   },
   {
     "id": 342,
@@ -4894,7 +4894,7 @@ export const QUESTIONS = [
     "footer_sql": "CREATE PROCEDURE run_test(IN p_test VARCHAR(60), IN p_sql VARCHAR(500))\nBEGIN\nDECLARE EXIT HANDLER FOR SQLEXCEPTION\nBEGIN\nGET DIAGNOSTICS CONDITION 1 @err = MESSAGE_TEXT;\nSELECT p_test AS test, CONCAT('Error: ', @err) AS result;\nEND;\nSET @q = p_sql;\nPREPARE st FROM @q;\nEXECUTE st;\nDEALLOCATE PREPARE st;\nSELECT p_test AS test, 'Success' AS result;\nEND$$\nDELIMITER ;\n\nCALL run_test('1. Insert new ID 103', \"INSERT INTO employees VALUES (103, 'Rohan Verma')\");\nCALL run_test('2. Insert NULL ID', \"INSERT INTO employees VALUES (NULL, 'Simran Kaur')\");\nCALL run_test('3. Insert duplicate ID 101', \"INSERT INTO employees VALUES (101, 'Karan Gill')\");\nCALL run_test('4. Insert 104 twice at once', \"INSERT INTO employees VALUES (104, 'Neha Joshi'), (104, 'Neha Joshi')\");\nCALL run_test('5. Insert 105 and 106', \"INSERT INTO employees VALUES (105, 'Meera Iyer'), (106, 'Dev Malhotra')\");\n\nSELECT * FROM employees ORDER BY emp_id;",
     "verify_sql": "CREATE PROCEDURE run_test(IN p_test VARCHAR(60), IN p_sql VARCHAR(500))\nBEGIN\nDECLARE EXIT HANDLER FOR SQLEXCEPTION\nBEGIN\nGET DIAGNOSTICS CONDITION 1 @err = MESSAGE_TEXT;\nSELECT p_test AS test, CONCAT('Error: ', @err) AS result;\nEND;\nSET @q = p_sql;\nPREPARE st FROM @q;\nEXECUTE st;\nDEALLOCATE PREPARE st;\nSELECT p_test AS test, 'Success' AS result;\nEND$$\nDELIMITER ;\n\nCALL run_test('1. Insert new ID 103', \"INSERT INTO employees VALUES (103, 'Rohan Verma')\");\nCALL run_test('2. Insert NULL ID', \"INSERT INTO employees VALUES (NULL, 'Simran Kaur')\");\nCALL run_test('3. Insert duplicate ID 101', \"INSERT INTO employees VALUES (101, 'Karan Gill')\");\nCALL run_test('4. Insert 104 twice at once', \"INSERT INTO employees VALUES (104, 'Neha Joshi'), (104, 'Neha Joshi')\");\nCALL run_test('5. Insert 105 and 106', \"INSERT INTO employees VALUES (105, 'Meera Iyer'), (106, 'Dev Malhotra')\");\n\nSELECT * FROM employees ORDER BY emp_id;",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "CREATE TRIGGER trg_emp_before_insert\nBEFORE INSERT ON employees\nFOR EACH ROW\nBEGIN\n    IF NEW.emp_id IS NULL THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Employee ID cannot be NULL';\n    END IF;\n    IF EXISTS (SELECT 1 FROM employees WHERE emp_id = NEW.emp_id) THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Duplicate employee ID';\n    END IF;\nEND$$"
   },
   {
     "id": 343,
@@ -4911,6 +4911,6 @@ export const QUESTIONS = [
     "footer_sql": "CREATE PROCEDURE run_test(IN p_test VARCHAR(60), IN p_sql VARCHAR(500))\nBEGIN\nDECLARE EXIT HANDLER FOR SQLEXCEPTION\nBEGIN\nGET DIAGNOSTICS CONDITION 1 @err = MESSAGE_TEXT;\nSELECT p_test AS test, CONCAT('Error: ', @err) AS result;\nEND;\nSET @q = p_sql;\nPREPARE st FROM @q;\nEXECUTE st;\nDEALLOCATE PREPARE st;\nSELECT p_test AS test, 'Success' AS result;\nEND$$\nDELIMITER ;\n\nCALL run_test('1. Employee in dept 20', \"INSERT INTO employees VALUES (102, 'Priya Mehta', 20)\");\nCALL run_test('2. Employee in dept 99', \"INSERT INTO employees VALUES (103, 'Rohan Verma', 99)\");\nCALL run_test('3. Employee with NULL dept', \"INSERT INTO employees VALUES (104, 'Simran Kaur', NULL)\");\nCALL run_test('4. Two rows, one invalid dept', \"INSERT INTO employees VALUES (105, 'Karan Gill', 10), (106, 'Neha Joshi', 50)\");\nCALL run_test('5. Add new dept 30', \"INSERT INTO departments VALUES (30, 'Finance')\");\nCALL run_test('6. Employee in new dept 30', \"INSERT INTO employees VALUES (107, 'Meera Iyer', 30)\");\nCALL run_test('7. Employee in dept 0', \"INSERT INTO employees VALUES (108, 'Dev Malhotra', 0)\");\n\nSELECT * FROM employees ORDER BY emp_id;\n\nSELECT trigger_name, action_timing, event_manipulation, event_object_table\nFROM information_schema.triggers\nWHERE trigger_schema = DATABASE();",
     "verify_sql": "CREATE PROCEDURE run_test(IN p_test VARCHAR(60), IN p_sql VARCHAR(500))\nBEGIN\nDECLARE EXIT HANDLER FOR SQLEXCEPTION\nBEGIN\nGET DIAGNOSTICS CONDITION 1 @err = MESSAGE_TEXT;\nSELECT p_test AS test, CONCAT('Error: ', @err) AS result;\nEND;\nSET @q = p_sql;\nPREPARE st FROM @q;\nEXECUTE st;\nDEALLOCATE PREPARE st;\nSELECT p_test AS test, 'Success' AS result;\nEND$$\nDELIMITER ;\n\nCALL run_test('1. Employee in dept 20', \"INSERT INTO employees VALUES (102, 'Priya Mehta', 20)\");\nCALL run_test('2. Employee in dept 99', \"INSERT INTO employees VALUES (103, 'Rohan Verma', 99)\");\nCALL run_test('3. Employee with NULL dept', \"INSERT INTO employees VALUES (104, 'Simran Kaur', NULL)\");\nCALL run_test('4. Two rows, one invalid dept', \"INSERT INTO employees VALUES (105, 'Karan Gill', 10), (106, 'Neha Joshi', 50)\");\nCALL run_test('5. Add new dept 30', \"INSERT INTO departments VALUES (30, 'Finance')\");\nCALL run_test('6. Employee in new dept 30', \"INSERT INTO employees VALUES (107, 'Meera Iyer', 30)\");\nCALL run_test('7. Employee in dept 0', \"INSERT INTO employees VALUES (108, 'Dev Malhotra', 0)\");\n\nSELECT * FROM employees ORDER BY emp_id;\n\nSELECT trigger_name, action_timing, event_manipulation, event_object_table\nFROM information_schema.triggers\nWHERE trigger_schema = DATABASE();",
     "hint": "Follow the exact TestPad instructions, table names, column names, and delimiter rules shown above.",
-    "solution": ""
+    "solution": "CREATE TRIGGER trg_emp_check_dept\nBEFORE INSERT ON employees\nFOR EACH ROW\nBEGIN\n    IF NOT EXISTS (SELECT 1 FROM departments WHERE dept_id = NEW.dept_id) THEN\n        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Invalid department ID';\n    END IF;\nEND$$"
   }
 ];

@@ -292,7 +292,10 @@ export async function resetAndRun(setupSql, userSql, postSql) {
 
     if (postSql && postSql.trim()) {
       const allNames = await getDbObjectNames(conn);
-      const alignedPostSql = alignIdentifiers('DELIMITER ;\n' + postSql.trim(), allNames);
+      const postPrefix = (inheritedDelim && !/^\s*DELIMITER\b/i.test(postSql.trimStart()) && postSql.includes(inheritedDelim))
+        ? `DELIMITER ${inheritedDelim}\n`
+        : 'DELIMITER ;\n';
+      const alignedPostSql = alignIdentifiers(postPrefix + postSql.trim(), allNames);
       await runStatements(splitSqlStatements(alignedPostSql));
     }
 
