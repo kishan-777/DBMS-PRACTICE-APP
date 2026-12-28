@@ -564,6 +564,11 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     return sectionQuestions.filter((q) => q.category === activeCategory);
   }, [activeCategory, sectionQuestions, flagged]);
 
+  const filteredIdx = useMemo(
+    () => filteredQuestions.findIndex((q) => q.id === currentQ.id),
+    [filteredQuestions, currentQ.id]
+  );
+
   useEffect(() => {
     localStorage.setItem(userStorageKey(ukey, 'last_section'), activeSection);
   }, [activeSection, ukey]);
@@ -733,8 +738,8 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
       setSolved(nextSolved);
       localStorage.setItem(userStorageKey(ukey, 'solved'), JSON.stringify([...nextSolved]));
       pushProgressToCloud(nextSolved, currentQ.id);
-      if (markSolvedOnPass && sectionIdx >= 0 && sectionIdx < sectionQuestions.length - 1) {
-        setTimeout(() => selectQuestion(sectionQuestions[sectionIdx + 1].id), 650);
+      if (markSolvedOnPass && filteredIdx >= 0 && filteredIdx < filteredQuestions.length - 1) {
+        setTimeout(() => selectQuestion(filteredQuestions[filteredIdx + 1].id), 650);
       }
     }
   }
@@ -756,8 +761,8 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     localStorage.setItem(userStorageKey(ukey, 'solved'), JSON.stringify([...nextSolved]));
     pushProgressToCloud(nextSolved, currentQ.id);
     setSubmitModal(null);
-    if (goToNext && sectionIdx >= 0 && sectionIdx < sectionQuestions.length - 1) {
-      selectQuestion(sectionQuestions[sectionIdx + 1].id);
+    if (goToNext && filteredIdx >= 0 && filteredIdx < filteredQuestions.length - 1) {
+      selectQuestion(filteredQuestions[filteredIdx + 1].id);
     }
   }
 
@@ -1366,16 +1371,18 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
           <div className="q-nav-footer">
             <button
               className="q-nav-btn"
-              disabled={sectionIdx <= 0}
-              onClick={() => selectQuestion(sectionQuestions[sectionIdx - 1].id)}
+              disabled={filteredIdx <= 0}
+              onClick={() => selectQuestion(filteredQuestions[filteredIdx - 1].id)}
             >
               &larr; Previous
             </button>
-            <span className="q-nav-count">Question {sectionIdx + 1} of {sectionQuestions.length}</span>
+            <span className="q-nav-count">
+              Question {filteredIdx >= 0 ? filteredIdx + 1 : 0} of {filteredQuestions.length}
+            </span>
             <button
               className="q-nav-btn"
-              disabled={sectionIdx < 0 || sectionIdx >= sectionQuestions.length - 1}
-              onClick={() => selectQuestion(sectionQuestions[sectionIdx + 1].id)}
+              disabled={filteredIdx < 0 || filteredIdx >= filteredQuestions.length - 1}
+              onClick={() => selectQuestion(filteredQuestions[filteredIdx + 1].id)}
             >
               Next &rarr;
             </button>
@@ -1594,7 +1601,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
                   >
                     Submit &amp; Stay
                   </button>
-                  {sectionIdx >= 0 && sectionIdx < sectionQuestions.length - 1 && (
+                  {filteredIdx >= 0 && filteredIdx < filteredQuestions.length - 1 && (
                     <button
                       className="btn btn-check"
                       onClick={() => markSolvedAndClose(true)}
