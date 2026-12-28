@@ -235,6 +235,8 @@ export default function App() {
 function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   const ukey = user.email;
   const [activeSection, setActiveSection] = useState(() => {
+    const savedSec = localStorage.getItem(userStorageKey(ukey, 'last_section'));
+    if (savedSec && ALL_SECTION_OPTIONS.includes(savedSec)) return savedSec;
     const last = Number(localStorage.getItem(userStorageKey(ukey, 'last_qid')));
     const q = QUESTIONS.find((x) => x.id === last);
     if (q && q.section && SECTIONS.includes(q.section)) return q.section;
@@ -563,6 +565,10 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
   }, [activeCategory, sectionQuestions, flagged]);
 
   useEffect(() => {
+    localStorage.setItem(userStorageKey(ukey, 'last_section'), activeSection);
+  }, [activeSection, ukey]);
+
+  useEffect(() => {
     localStorage.setItem(userStorageKey(ukey, `code_${currentId}`), code);
     localStorage.setItem(userStorageKey(ukey, 'last_qid'), String(currentId));
     if (!cloudReadyRef.current) return;
@@ -602,8 +608,12 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         const activeQid = Number(localStorage.getItem(userStorageKey(ukey, 'last_qid'))) || Number(data.lastQid) || 1;
         const activeQ = QUESTIONS.find((x) => x.id === activeQid) || QUESTIONS[0];
         const savedForActive = localStorage.getItem(userStorageKey(ukey, `code_${activeQ.id}`));
+        const savedSecLocal = localStorage.getItem(userStorageKey(ukey, 'last_section'));
+        const resolvedSec = (savedSecLocal && ALL_SECTION_OPTIONS.includes(savedSecLocal))
+          ? savedSecLocal
+          : (activeQ.section && SECTIONS.includes(activeQ.section) ? activeQ.section : (SECTIONS[0] || 'Set 1 ETE'));
         if (savedForActive !== null) {
-          setActiveSection(activeQ.section && SECTIONS.includes(activeQ.section) ? activeQ.section : (SECTIONS[0] || 'Set 1 ETE'));
+          setActiveSection(resolvedSec);
           setCurrentId(activeQ.id);
           setCode(savedForActive);
           historyRef.current[activeQ.id] = {
@@ -611,7 +621,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
             index: 0,
           };
         } else if (data.found && data.lastQid) {
-          setActiveSection(activeQ.section && SECTIONS.includes(activeQ.section) ? activeQ.section : (SECTIONS[0] || 'Set 1 ETE'));
+          setActiveSection(resolvedSec);
           setCurrentId(activeQ.id);
         }
 
