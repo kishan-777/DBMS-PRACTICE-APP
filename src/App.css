@@ -299,6 +299,14 @@ header {
 }
 .note-btn:hover, .note-btn.is-open { border-color: var(--accent); color: var(--accent); }
 .note-btn.has-note { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+.nono-btn {
+  background: var(--panel-alt); color: var(--fail-text); border: 1px solid var(--border);
+  font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 10px; white-space: nowrap;
+  cursor: pointer; transition: all 0.15s ease;
+}
+.nono-btn:hover, .nono-btn.active {
+  background: var(--red-bg); color: var(--fail-text); border-color: var(--fail-text);
+}
 .note-box {
   border: 1px solid var(--accent-border); border-radius: 10px; background: var(--panel-alt);
   padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;

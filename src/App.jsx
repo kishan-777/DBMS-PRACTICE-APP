@@ -6,7 +6,8 @@ const ACTIVE_USER_KEY = 'dbms_v1_active_user';
 const THEME_KEY = 'dbms_v1_theme';
 const IMPORTANT_SECTION = 'Important Questions';
 const ALL_MCQS_SECTION = 'All MCQs';
-const ALL_SECTION_OPTIONS = [...SECTIONS, IMPORTANT_SECTION, ALL_MCQS_SECTION];
+const NOT_DOING_SECTION = 'Not Doing';
+const ALL_SECTION_OPTIONS = [...SECTIONS, IMPORTANT_SECTION, ALL_MCQS_SECTION, NOT_DOING_SECTION];
 const IMPORTANT_IDS = new Set([
   // Set 1 ETE
   3, 15, 18, 20, 23, 27, 34, 36, 43, 44, 45,
@@ -28,8 +29,11 @@ function sectionOrder(sec) {
 }
 
 function shortSetLabel(sec) {
-  const m = String(sec || '').match(/Set\s*(\d+)/i);
-  return m ? `S${m[1]}` : sec;
+  const s = String(sec || '');
+  const tp = s.match(/TestPad\s*Set\s*(\d+)/i);
+  if (tp) return `TP${tp[1]}`;
+  const m = s.match(/Set\s*(\d+)/i);
+  return m ? `S${m[1]}` : s;
 }
 
 function userStorageKey(email, suffix) {
@@ -277,6 +281,35 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
     });
   }
 
+  const [notDoing, setNotDoing] = useState(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(userStorageKey(ukey, 'not_doing')) || '[]'));
+    } catch {
+      return new Set();
+    }
+  });
+
+  function toggleNotDoing(qid) {
+    const isCurrentlyIn = notDoing.has(qid);
+    const next = new Set(notDoing);
+    if (isCurrentlyIn) next.delete(qid);
+    else next.add(qid);
+    setNotDoing(next);
+    localStorage.setItem(userStorageKey(ukey, 'not_doing'), JSON.stringify([...next]));
+    // When moving a question out of the current list, advance smoothly to a sibling question
+    if (activeSection === NOT_DOING_SECTION && isCurrentlyIn) {
+      const remaining = sectionQuestions.filter((q) => q.id !== qid);
+      if (remaining.length > 0 && currentQ.id === qid) selectQuestion(remaining[0].id);
+    } else if (activeSection !== NOT_DOING_SECTION && !isCurrentlyIn) {
+      const remaining = sectionQuestions.filter((q) => q.id !== qid);
+      if (remaining.length > 0 && currentQ.id === qid) {
+        const curPos = sectionQuestions.findIndex((q) => q.id === qid);
+        const nextQ = remaining[Math.min(curPos, remaining.length - 1)];
+        selectQuestion(nextQ.id);
+      }
+    }
+  }
+
   const [notesMap, setNotesMap] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(userStorageKey(ukey, 'notes')) || '{}') || {};
@@ -464,14 +497,17 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         if (sDiff !== 0) return sDiff;
         return (displayNumMap.get(a.id) || 0) - (displayNumMap.get(b.id) || 0);
       });
+    if (activeSection === NOT_DOING_SECTION) {
+      return sortBySetAndNum(QUESTIONS.filter((q) => notDoing.has(q.id)));
+    }
     if (activeSection === ALL_MCQS_SECTION) {
-      return sortBySetAndNum(QUESTIONS.filter((q) => q.type === 'mcq'));
+      return sortBySetAndNum(QUESTIONS.filter((q) => q.type === 'mcq' && !notDoing.has(q.id)));
     }
     if (activeSection === IMPORTANT_SECTION) {
-      return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || q.important));
+      return sortBySetAndNum(QUESTIONS.filter((q) => (IMPORTANT_IDS.has(q.id) || q.important) && !notDoing.has(q.id)));
     }
-    return QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === activeSection);
-  }, [activeSection, flagged, displayNumMap]);
+    return QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === activeSection && !notDoing.has(q.id));
+  }, [activeSection, flagged, notDoing, displayNumMap]);
 
   function getQuestionsForSection(sec) {
     const sortBySetAndNum = (arr) =>
@@ -480,9 +516,10 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
         if (sDiff !== 0) return sDiff;
         return (displayNumMap.get(a.id) || 0) - (displayNumMap.get(b.id) || 0);
       });
-    if (sec === ALL_MCQS_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => q.type === 'mcq'));
-    if (sec === IMPORTANT_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => IMPORTANT_IDS.has(q.id) || q.important));
-    return QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === sec);
+    if (sec === NOT_DOING_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => notDoing.has(q.id)));
+    if (sec === ALL_MCQS_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => q.type === 'mcq' && !notDoing.has(q.id)));
+    if (sec === IMPORTANT_SECTION) return sortBySetAndNum(QUESTIONS.filter((q) => (IMPORTANT_IDS.has(q.id) || q.important) && !notDoing.has(q.id)));
+    return QUESTIONS.filter((q) => (q.section || 'Set 1 ETE') === sec && !notDoing.has(q.id));
   }
 
   function handleSectionChange(sec, openSidebar = false) {
@@ -975,6 +1012,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               <optgroup label="Revision">
                 <option value={IMPORTANT_SECTION}>{IMPORTANT_SECTION}</option>
                 <option value={ALL_MCQS_SECTION}>{ALL_MCQS_SECTION}</option>
+                <option value={NOT_DOING_SECTION}>{NOT_DOING_SECTION} ({notDoing.size})</option>
               </optgroup>
             </select>
           </div>
@@ -1086,6 +1124,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               <optgroup label="Revision">
                 <option value={IMPORTANT_SECTION}>{IMPORTANT_SECTION}</option>
                 <option value={ALL_MCQS_SECTION}>{ALL_MCQS_SECTION}</option>
+                <option value={NOT_DOING_SECTION}>{NOT_DOING_SECTION} ({notDoing.size})</option>
               </optgroup>
             </select>
           </div>
@@ -1109,7 +1148,7 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
               >
                 <div className="q-left">
                   <span className="q-num">
-                    {activeSection === IMPORTANT_SECTION || activeSection === ALL_MCQS_SECTION
+                    {activeSection === IMPORTANT_SECTION || activeSection === ALL_MCQS_SECTION || activeSection === NOT_DOING_SECTION
                       ? `${shortSetLabel(q.section)}·Q${displayNumMap.get(q.id)}`
                       : displayNumMap.get(q.id)}
                   </span>
@@ -1163,6 +1202,14 @@ function PracticeWorkspace({ user, theme, onToggleTheme, onLogout }) {
                 title={notesMap[String(currentQ.id)] ? 'View / edit note for this question' : 'Add a note for this question'}
               >
                 &#128221; {notesMap[String(currentQ.id)] ? 'Notes •' : 'Notes'}
+              </button>
+              <button
+                type="button"
+                className={`nono-btn ${notDoing.has(currentQ.id) ? 'active' : ''}`}
+                onClick={() => toggleNotDoing(currentQ.id)}
+                title={notDoing.has(currentQ.id) ? 'Move back from Not Doing' : 'Move this question to Not Doing'}
+              >
+                {notDoing.has(currentQ.id) ? '↩ Restore' : 'NO-NO'}
               </button>
             </div>
             <button
